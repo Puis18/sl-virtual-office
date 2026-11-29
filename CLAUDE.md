@@ -66,12 +66,12 @@
 - ปุ่มปฏิทินถูกย้ายออกจากห้องฝ่ายขายแล้ว · `?go=field` ยังเปิดปฏิทินตรงได้เหมือนเดิม
 - TM Field Visit เลิกใช้แล้ว (26 พ.ย. 2569) · ข้อมูลรายงานประจำวัน (Daily_Report / Staff_List / Ref_Team) ย้ายไปไฟล์ HubRMVisit_DATA แล้ว (TMDailyReport @9 · ถอยกลับ -V 8) · TMFieldVisit_DATA เดิมเก็บไว้ถึง 10 ธ.ค. 2569 เผื่อถอยกลับ
 
-## ห้อง HR (`hr`) — เพิ่ม 27 พ.ย. 2569 (อยู่บน `dev` รอสั่งขึ้น main)
+## ห้อง HR (`hr`) — เพิ่ม 27 พ.ย. 2569 (ขึ้น main แล้ว 29 พ.ย. · 3a1448f, 6a5028e)
 - Hub RM ขึ้นไป (`min:'HUB'`, phase 1) · ลิงก์ตรง `?go=hr`
 - ปุ่ม "รายงานเหตุการณ์" (Hub RM ขึ้นไป) และ "ออกหนังสือลงโทษ" (เฉพาะ ผอ. `topScope()==='ALL'`) → `openField(b, DISC_URL + '?tool=report|letter')`
 - ปลายทาง: Apps Script "หนังสือลงโทษทางวินัย SLS" (`doPost` officeTicket → ยืนยัน action `me` กับออฟฟิศ → บัตรผ่าน 2 นาที) · แบบรายงานเติมชื่อ/ตำแหน่งผู้รายงานจาก LINE และไม่ต้องใส่รหัส
-- ฝั่ง Apps Script บันทึกโค้ดแล้ว แต่ยังไม่ Deploy (รอคุณปุ้ยสั่งพร้อมกับขึ้น main)
-- เด้งเตือน (29 พ.ย. 2569 · บน `dev`): ตอนเปิดออฟฟิศ Hub RM ขึ้นไปเรียก `loadAlerts()` → POST `DISC_URL` action `officeAlerts` → `items` [{tool:'report'|'letter', count, text, action}] (คืนแค่จำนวน ไม่มีชื่อพนักงาน)
+- Apps Script หนังสือลงโทษ deploy แล้ว 29 พ.ย. 2569 (ส่งกลับแก้ไข · จัดกลุ่ม · PIP · officeAlerts) ที่ deployment เดิม · ถอยกลับ -V 10
+- เด้งเตือน (29 พ.ย. 2569 · ขึ้น main แล้ว): ตอนเปิดออฟฟิศ Hub RM ขึ้นไปเรียก `loadAlerts()` → POST `DISC_URL` action `officeAlerts` → `items` [{tool:'report'|'letter', count, text, action}] (คืนแค่จำนวน ไม่มีชื่อพนักงาน)
   - กล่องเด้ง `alPopup()` ครั้งเดียวจนกว่าจำนวนจะเปลี่ยน (sessionStorage `voAlert`) · ตัวเลขแดง `.abdg` ที่ห้อง HR (แถบซ้าย/ชิปแผนที่/การ์ดห้อง/ปุ่มแผนที่มือถือ) และปุ่มเครื่องมือ ทาซ้ำด้วย MutationObserver (`alPaint`)
   - ระบบหนังสือที่ยังไม่รองรับ (ตอบ BAD_ACTION) = เงียบ ไม่มีอะไรเด้ง · ต้อง deploy Apps Script หนังสือลงโทษ (ฟังก์ชัน `rrOfficeAlerts_`) ก่อนถึงจะเห็นจริง
 
