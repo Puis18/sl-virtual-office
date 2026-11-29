@@ -314,6 +314,17 @@
     .hero.mh .gt p{margin:0!important;font-size:10.5px!important;line-height:1.35!important;color:var(--muted)}.hero.mh .gpm{display:none}
     .hero.mh .glg b{font-size:12px}
   }
+  /* เด้งเตือนเรื่องรายงานเหตุการณ์ (ห้อง HR) */
+  .abdg{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--red);color:#fff;font-style:normal;font-size:12px;font-weight:700;line-height:1;flex-shrink:0}
+  .dept .abdg,.omcardh .abdg{margin-left:auto}.qk .abdg,.omtool .abdg{margin-left:6px}.omchip .abdg{min-width:18px;height:18px;font-size:11px}
+  .nv .abdg{margin-left:auto}.sbmini .nv .abdg,#mnav .abdg{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;font-size:11px;margin:0}
+  .alov{position:fixed;inset:0;z-index:70;background:rgba(18,27,46,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  @media (min-width:700px){.alov{align-items:center}}
+  .albox{background:#fff;color:var(--ink);border-radius:18px;width:100%;max-width:420px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+  .albox h2{margin:0;font-size:17px;color:var(--navy)}.albox p{margin:0;color:var(--muted);font-size:14px}
+  .alit{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .alit b{font-size:15px}.alit.warn{border-color:#E3B3BC;background:#FFF6F7}
+  .alit .btn{align-self:flex-start}.alfoot{display:flex;justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -1512,6 +1523,57 @@ async function loadPending(boxId) {
   } catch (e) { setPendBadge(0); box.innerHTML = e.message === 'FORBIDDEN' ? '' : `<p class="msg">${esc(say(e))}</p>`; }
 }
 
+/* ---------- เด้งเตือนจากระบบหนังสือลงโทษ (Hub RM ขึ้นไป · 29 พ.ย. 2569) ----------
+ * ถาม DISC_URL action officeAlerts → items [{ tool:'report'|'letter', count, text, action }] ตามสิทธิ์ของคนที่เปิด
+ * Hub RM: รายงานของตัวเองที่ถูกส่งกลับให้แก้ · ผอ.: รายงานใหม่รอดำเนินการ / Hub RM แก้กลับมาแล้ว
+ * เด้งกล่องครั้งเดียวต่อการเปิด (จำในเครื่องจนกว่าจำนวนจะเปลี่ยน) · ตัวเลขแดงบนห้อง HR และปุ่มเครื่องมือค้างไว้จนกว่าจะเคลียร์ */
+let ALERTS = [];
+const AL_TOOL = { report: { n: 'รายงานเหตุการณ์', name: 'แบบรายงาน' }, letter: { n: 'ออกหนังสือลงโทษ', name: 'หนังสือลงโทษ' } };
+const alSum = t => ALERTS.filter(a => !t || a.tool === t).reduce((n, a) => n + (+a.count || 0), 0);
+function alBadge(el, n) {
+  if (!el) return; let g = el.querySelector(':scope > .abdg');
+  if (!n) { if (g) g.remove(); return; }
+  if (!g) { g = document.createElement('span'); g.className = 'abdg'; el.appendChild(g); }
+  const t = n > 99 ? '99+' : String(n); if (g.textContent !== t) g.textContent = t;
+}
+function alPaint() {
+  const all = alSum(), hrI = String(DEPT_KEY.indexOf('hr'));
+  document.querySelectorAll('#side [data-k="hr"], .omchip[data-k="hr"], #mnav [data-k="map"]').forEach(b => alBadge(b, all));
+  document.querySelectorAll(`.dept[data-i="${hrI}"] .top, .omcard[data-k="hr"] .omcardh`).forEach(b => alBadge(b, all));
+  document.querySelectorAll('.qk, .omtool').forEach(b => { const nm = (b.querySelector('b') || {}).textContent;
+    Object.keys(AL_TOOL).forEach(k => { if (nm === AL_TOOL[k].n) alBadge(b.querySelector('b'), alSum(k)); }); });
+}
+function alPopup() {
+  if (!ALERTS.length || document.querySelector('.alov')) return;
+  const sig = ALERTS.map(a => a.tool + ':' + a.count).join(',');
+  try { if (sessionStorage.getItem('voAlert') === sig) return; sessionStorage.setItem('voAlert', sig); } catch (e) {}
+  const ov = document.createElement('div'); ov.className = 'alov';
+  ov.innerHTML = `<div class="albox" role="dialog" aria-modal="true" aria-labelledby="alh"><h2 id="alh">มีเรื่องรอคุณ ${alSum()} เรื่อง</h2>
+    ${ALERTS.map((a, i) => `<div class="alit ${a.level === 'warn' ? 'warn' : ''}"><b>${esc(a.text)}</b>
+      <button class="btn primary" type="button" data-al="${i}"><span>${esc(a.action || 'เปิด')}</span><small></small></button></div>`).join('')}
+    <p>ตัวเลขแดงที่ห้อง HR จะอยู่จนกว่าเรื่องจะเคลียร์</p><div class="alfoot"><button class="btn no" type="button" id="allater">ไว้ทีหลัง</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.onclick = e => { if (e.target === ov) close(); };
+  document.getElementById('allater').onclick = close;
+  ov.querySelectorAll('[data-al]').forEach(b => b.onclick = () => { const a = ALERTS[+b.dataset.al], T = AL_TOOL[a.tool] || AL_TOOL.report;
+    openField(b, DISC_URL + '?tool=' + (a.tool === 'letter' ? 'letter' : 'report'), { name: T.name }); });
+  const f = ov.querySelector('[data-al]'); if (f) f.focus();
+}
+async function loadAlerts() {
+  if (RANK[topScope()] < RANK.HUB) return;
+  try {
+    const tok = liff.getDecodedIDToken && liff.getDecodedIDToken();
+    if (tok && tok.exp * 1000 < Date.now() + 60000) return;
+    const j = await (await fetch(DISC_URL, { method: 'POST', body: JSON.stringify({ action: 'officeAlerts', idToken: liff.getIDToken() }) })).json();
+    if (!j || !j.ok || !Array.isArray(j.items)) return;   // ระบบหนังสือยังไม่รองรับ / ยืนยันตัวตนไม่ได้ → เงียบ
+    ALERTS = j.items.filter(a => a && AL_TOOL[a.tool] && +a.count > 0);
+    alPaint(); alPopup();
+    if (!loadAlerts.mo) { let q = 0; loadAlerts.mo = new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; alPaint(); }); });
+      loadAlerts.mo.observe(document.body, { childList: true, subtree: true }); }
+  } catch (e) {}
+}
+
 function viewRegister(lineName) {
   app.innerHTML = `<div class="card single"><h1>ลงทะเบียนครั้งแรก</h1>
     <p>สวัสดีคุณ ${esc(lineName)} กรุณากรอกรหัสพนักงาน ระบบจะส่งให้ผู้ดูแลอนุมัติก่อนเข้าใช้งาน</p>
@@ -1567,6 +1629,7 @@ function deepLink() {
       const dl = deepLink(); viewLobby(me, profile);
       if (dl) try { history.replaceState(null, '', location.pathname); } catch (e) {}   // ใช้ลิงก์ตรงครั้งเดียว: กดรีเฟรช/เปิดซ้ำ กลับหน้าปกติ
       if (dl) { if (dl !== 'home') go(dl); } else if (innerWidth >= 700) go('map');
+      loadAlerts();   // เด้งเตือนเรื่องรายงานเหตุการณ์ (ห้อง HR)
     }
     else if (me.state === 'SUSPENDED' || me.state === 'BLOCKED') viewMsg('บัญชีถูกระงับ', 'กรุณาติดต่อผู้ดูแลระบบ');
     else viewRetry();   // อ่านสถานะไม่ได้ (เช่น ชีตกำลังถูกเขียนอยู่) — ไม่ใช่ถูกระงับ ให้ลองใหม่

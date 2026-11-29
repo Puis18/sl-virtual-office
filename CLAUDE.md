@@ -59,6 +59,9 @@
 - ปุ่ม "รายงานเหตุการณ์" (Hub RM ขึ้นไป) และ "ออกหนังสือลงโทษ" (เฉพาะ ผอ. `topScope()==='ALL'`) → `openField(b, DISC_URL + '?tool=report|letter')`
 - ปลายทาง: Apps Script "หนังสือลงโทษทางวินัย SLS" (`doPost` officeTicket → ยืนยัน action `me` กับออฟฟิศ → บัตรผ่าน 2 นาที) · แบบรายงานเติมชื่อ/ตำแหน่งผู้รายงานจาก LINE และไม่ต้องใส่รหัส
 - ฝั่ง Apps Script บันทึกโค้ดแล้ว แต่ยังไม่ Deploy (รอคุณปุ้ยสั่งพร้อมกับขึ้น main)
+- เด้งเตือน (29 พ.ย. 2569 · บน `dev`): ตอนเปิดออฟฟิศ Hub RM ขึ้นไปเรียก `loadAlerts()` → POST `DISC_URL` action `officeAlerts` → `items` [{tool:'report'|'letter', count, text, action}] (คืนแค่จำนวน ไม่มีชื่อพนักงาน)
+  - กล่องเด้ง `alPopup()` ครั้งเดียวจนกว่าจำนวนจะเปลี่ยน (sessionStorage `voAlert`) · ตัวเลขแดง `.abdg` ที่ห้อง HR (แถบซ้าย/ชิปแผนที่/การ์ดห้อง/ปุ่มแผนที่มือถือ) และปุ่มเครื่องมือ ทาซ้ำด้วย MutationObserver (`alPaint`)
+  - ระบบหนังสือที่ยังไม่รองรับ (ตอบ BAD_ACTION) = เงียบ ไม่มีอะไรเด้ง · ต้อง deploy Apps Script หนังสือลงโทษ (ฟังก์ชัน `rrOfficeAlerts_`) ก่อนถึงจะเห็นจริง
 
 ## ปฏิทินลงพื้นที่ (`openField`)
 - เปิดระบบ S Leasing Field & Daily (Apps Script `hub-rm-visit` ใน repo sleasing-tools) ด้วย LINE ไม่ต้องกรอกรหัส · TM ขึ้นไป
