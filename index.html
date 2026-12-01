@@ -855,6 +855,18 @@ const omHint = () => { const h = document.getElementById('omhint'); if (h) h.sty
 addEventListener('keydown', e => { if (om && document.getElementById('omstage') && e.key.startsWith('Arrow') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { om.keys[e.key] = 1; om.path = []; omHint(); e.preventDefault(); } });
 addEventListener('keyup', e => { if (om) delete om.keys[e.key]; });
 addEventListener('resize', () => { const st = document.getElementById('omstage'); if (!om || !st) return; omFit(); if ((st.clientWidth < 700) !== OM.P) viewWalk(); else omPlace(); });
+// iPad หมุนจอ: บางเบราว์เซอร์ (Chrome/Safari บน iPad) ไม่คำนวณความกว้างหน้าใหม่ หน้าจึงค้างกว้างเท่าแนวตั้ง
+// → สั่งให้คำนวณ viewport ใหม่ แล้ววาดหน้าปัจจุบันใหม่ (ไม่ต้องกดรีเฟรชเอง)
+(() => {
+  let lastW = innerWidth;
+  const refit = () => {
+    const m = document.querySelector('meta[name="viewport"]');
+    if (m) { m.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1'); setTimeout(() => m.setAttribute('content', 'width=device-width, initial-scale=1'), 300); }
+    setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40 && typeof RERENDER === 'function' && !document.getElementById('omstage')) { lastW = innerWidth; try { RERENDER(); } catch (e) {} } lastW = innerWidth; }, 450);
+  };
+  addEventListener('orientationchange', refit);
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', refit);
+})();
 
 function omTick(t) {
   if (!document.getElementById('omstage')) { om = null; return; }          // ออกจากหน้าแผนที่แล้ว
