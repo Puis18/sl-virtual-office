@@ -56,6 +56,7 @@
 
 ## ห้อง HR (`hr`) — เพิ่ม 27 พ.ย. 2569 (ขึ้น main แล้ว 29 พ.ย. · 3a1448f, 6a5028e)
 - Hub RM ขึ้นไป (`min:'HUB'`, phase 1) · ลิงก์ตรง `?go=hr`
+- ปุ่ม "แผน PIP" (Hub RM ขึ้นไป · `?tool=pip` → หลังบ้าน `pipTicket_` ใน PIP.gs แยก Hub RM / AM ให้เอง · เพิ่ม 2 ธ.ค. 2569 บน dev)
 - ปุ่ม "รายงานเหตุการณ์" (Hub RM ขึ้นไป) และ "ออกหนังสือลงโทษ" (เฉพาะ ผอ. `topScope()==='ALL'`) → `openField(b, DISC_URL + '?tool=report|letter')`
 - ปลายทาง: Apps Script "หนังสือลงโทษทางวินัย SLS" (`doPost` officeTicket → ยืนยัน action `me` กับออฟฟิศ → บัตรผ่าน 2 นาที) · แบบรายงานเติมชื่อ/ตำแหน่งผู้รายงานจาก LINE และไม่ต้องใส่รหัส
 - Apps Script หนังสือลงโทษ deploy แล้ว 29 พ.ย. 2569 (ส่งกลับแก้ไข · จัดกลุ่ม · PIP · officeAlerts) ที่ deployment เดิม · ถอยกลับ -V 10
