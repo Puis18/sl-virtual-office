@@ -230,6 +230,34 @@
   .shell.nav.sbhov{grid-template-columns:72px 1fr}.sbhov aside{width:250px;z-index:60;box-shadow:8px 0 30px rgba(10,20,50,.25)}
   aside{transition:width .15s ease}
 
+  /* ส่งผลงานเข้าไลน์ (4 ธ.ค. 2569) */
+  .lsbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;margin-top:8px;border:none;border-radius:12px;background:#06C755;color:#fff;font:700 14.5px inherit;font-family:inherit}
+  .lsdim{position:fixed;inset:0;background:rgba(18,27,46,.5);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+  .lssh{background:#fff;width:100%;max-width:520px;max-height:94vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  @media (min-width:700px){.lsdim{align-items:center}.lssh{border-radius:20px}}
+  .lssh .grab{width:40px;height:4px;background:var(--line);border-radius:4px;margin:0 auto 8px}
+  .lshd{display:flex;justify-content:space-between;align-items:center;gap:8px}.lshd h2{margin:0;font-size:16px}.lshd button{border:none;background:#F3F5F9;border-radius:10px;min-width:40px;min-height:40px;font-size:18px;color:var(--muted)}
+  .lstabs{display:flex;gap:6px;margin:10px 0}.lstabs button{flex:1;border:none;padding:9px;border-radius:10px;font:600 14px inherit;font-family:inherit;background:#F3F5F9;color:var(--muted)}.lstabs button[aria-selected=true]{background:var(--navy);color:#fff}
+  .lsimg{width:100%;border:1px solid var(--line);border-radius:14px;display:block;min-height:120px;background:#F3F5F9}
+  .lstx{width:100%;min-height:260px;font:14px/1.55 'Noto Sans Thai',sans-serif;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#F7F8FB;color:var(--ink);resize:vertical}
+  .lsbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.lsbtns button,.lsbtns a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;border:none;background:#06C755;color:#fff;font:700 14.5px inherit;font-family:inherit;text-decoration:none}
+  .lsbtns .o{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .lsnote{font-size:12px;color:var(--muted);margin:8px 0 0}
+  /* การ์ดที่แปลงเป็นรูป (วาดนอกจอ) */
+  #lscard{position:fixed;left:-2000px;top:0;width:420px;background:#F3F5F9;font-family:'Noto Sans Thai',sans-serif;color:#121B2E;padding-bottom:12px}
+  #lscard .h{background:#1E3763;color:#fff;padding:14px 16px 12px}
+  #lscard .hl{display:flex;gap:12px;align-items:center}#lscard .cal{background:#fff;color:#1E3763;border-radius:9px;width:50px;text-align:center;overflow:hidden;flex-shrink:0}
+  #lscard .cal i{display:block;font:600 11px 'Noto Sans Thai';font-style:normal;color:#fff;padding:1px 0}#lscard .cal b{display:block;font:700 22px Inter,sans-serif;line-height:1.15}#lscard .cal small{display:block;font-size:10px;padding-bottom:2px}
+  #lscard h3{margin:0;font-size:19px;line-height:1.3}#lscard .hl p{margin:0;font-size:12px;opacity:.85}
+  #lscard .g{background:#fff;color:#121B2E;border-radius:12px;margin-top:10px;padding:8px 14px;display:flex;align-items:center;gap:14px}
+  #lscard .gg{width:130px;position:relative;flex-shrink:0}#lscard .gg svg{width:130px;height:72px;display:block}#lscard .gg b{position:absolute;left:0;right:0;bottom:0;text-align:center;font:700 22px Inter,sans-serif;color:#1E3763}
+  #lscard .gt small{display:block;font-size:11px;color:#5A6478}#lscard .gt .v{font:700 30px Inter,sans-serif;color:#1E3763;line-height:1.2}#lscard .gt .v span{font-size:14px;color:#5A6478}
+  #lscard .k{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px 0}#lscard .k div{background:#fff;border:1px solid #DCE1EA;border-left:5px solid var(--c);border-radius:10px;padding:7px 10px}
+  #lscard .k span{display:block;font-size:11px;color:#5A6478}#lscard .k b{display:block;font:700 26px Inter,sans-serif;color:var(--c);line-height:1.2}#lscard .k small{display:block;font-size:10.5px;color:#5A6478}
+  #lscard table{width:calc(100% - 32px);margin:10px 16px 0;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #DCE1EA;border-radius:10px;font-size:13px;overflow:hidden}
+  #lscard th{font-size:11px;color:#5A6478;font-weight:600;text-align:right;padding:6px 10px;background:#F7F8FB}#lscard th:first-child,#lscard td:first-child{text-align:left}
+  #lscard td{padding:6px 10px;border-top:1px solid #EEF1F5;text-align:right;font:700 13px Inter,'Noto Sans Thai',sans-serif}#lscard td:first-child{font:500 13px 'Noto Sans Thai',sans-serif}
+  #lscard .ft{font-size:10.5px;color:#5A6478;padding:8px 16px 0}
   /* filter bar redesign 30/10 */
   .fbar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;gap:8px;align-items:center;box-shadow:0 1px 2px rgba(18,27,46,.04),0 4px 14px rgba(18,27,46,.04)}
   .fbar input,.fbar select{min-height:42px;border:1px solid var(--line);border-radius:999px;background-color:#F6F8FB;color:var(--ink);font:inherit;font-size:14px;transition:border-color .15s,background-color .15s,box-shadow .15s}
@@ -1003,7 +1031,9 @@ async function loadSales(top) {
       hf.classList.toggle('on', HF_OPEN);
       const tg = document.getElementById('ftog');
       if (tg) tg.onclick = () => { HF_OPEN = !HF_OPEN; hf.classList.toggle('on', HF_OPEN); tg.setAttribute('aria-expanded', HF_OPEN); };
-      bindSearch();
+      bindSearch();      // ปุ่มส่งผลงานเข้าไลน์ (4 ธ.ค. 2569): โชว์เมื่อกรองถึง Hub หรือทีม · Hub RM ขึ้นไป
+      if ((SALES_HUB || SALES_TEAM) && canManage()) { hf.insertAdjacentHTML('beforeend', `<button class="lsbtn" id="lsbtn">📸 ส่งผลงาน ${esc(SALES_TEAM || SALES_HUB)} เข้าไลน์</button>`);
+        document.getElementById('lsbtn').onclick = () => lsOpen(s); }
     }
     const hset = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; };
     hset('gv', `<b class="gvn">${nf(s.mtd.apps)}</b><span class="gvt"> / ${nf(s.target)} เคส</span>`);
@@ -1587,6 +1617,110 @@ async function loadAlerts() {
   } catch (e) {}
 }
 
+/* ---------- ส่งผลงานเข้าไลน์ (คุณปุ้ยสั่ง 4 ธ.ค. 2569) ----------
+ * หน้าแรก กรองถึง Hub หรือทีม → ปุ่มเขียว → หน้าต่าง 2 แท็บ: รูปการ์ดผลงาน (html2canvas) + ข้อความร่างเรียกชื่อเล่น
+ * ชื่อเล่นมาจาก staffList (Hub RM ขึ้นไปเรียกได้) · ไม่มีชื่อเล่นใช้ชื่อต้นแทน
+ * ข้อความเลือกตาม 4 กรณี: Forecast (ขาด/เกินเป้าตามวัน) × เติบโตจากเดือนก่อน (บวก/ลบ) */
+const lsFirst = n => String(n || '').replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/, '').split(/\s+/)[0];
+async function lsRoster() { if (STAFF) return STAFF; try { STAFF = await api('staffList'); } catch (e) { STAFF = null; } return STAFF; }
+function lsWho(roster, role, hub, team) {   // หา Hub RM ของ Hub หรือ TM ของทีม
+  if (!roster || !roster.staff) return null;
+  const tHub = c => ((roster.teams || []).find(t => t.code === c) || {}).hub;
+  const p = roster.staff.find(x => x.role === role && (team ? x.team === team : (x.hub === hub || x.team === hub || tHub(x.team) === hub)));
+  return p ? (p.nick || lsFirst(p.name)) : null;
+}
+function lsCalc(apps, target, prev, day, dim) {
+  const paceT = Math.round(target * day / dim);
+  return { paceT, gap: apps - paceT, gr: prev ? Math.round((apps - prev) / prev * 100) : null };
+}
+const lsSign = v => (v >= 0 ? '+' : '−') + nf(Math.abs(v));
+function lsMsg(o) {   // o: { tag, nick, gap, gr, rows:[{code, nick, gap, gr}] }
+  const call = o.nick ? `@${o.tag} ${o.nick} ${o.nick}` : `@${o.tag}`;
+  const g = o.gap, gr = o.gr, grT = gr == null ? '' : gr >= 0 ? `เติบโต ${gr}% จากเดือนก่อน` : `ติดลบ ${Math.abs(gr)}% จากเดือนก่อน`;
+  let line;
+  if (g < 0 && (gr == null || gr < 0)) line = `ตัวเลขหลุดจาก Forecast ${nf(-g)} เคส${gr != null ? ' และ' + grT : ''} เร่งตัวเลขด่วนครับ`;
+  else if (g >= 0 && gr != null && gr < 0) line = `ตัวเลขผ่าน Forecast ก็จริง (+${nf(g)} เคส) แต่ไม่เติบโต แถม${grT} หาสาเหตุด่วนครับ`;
+  else if (g < 0) line = `ตัวเลข${grT} ถือว่าเป็นเทรนที่ดี แต่ยังขาด Forecast ${nf(-g)} เคส ฝากเร่งให้เต็มที่ครับ`;
+  else line = `ตัวเลขผ่าน Forecast +${nf(g)} เคส${gr != null ? ' และ' + grT : ''} เยี่ยมมากครับ รักษาระดับนี้ไว้นะครับ`;
+  let t = `${call} ${line}`;
+  const bad = (o.rows || []).filter(r => r.gap < 0 || (r.gr != null && r.gr < 0))
+    .sort((a, b) => (a.gap < 0 ? a.gap : 0) + (a.gr || 0) / 10 - ((b.gap < 0 ? b.gap : 0) + (b.gr || 0) / 10));
+  if (bad.length) t += '\n\nทีมที่ต้องดู\n' + bad.map(r => `• ${r.code}${r.nick ? ' @' + r.nick : ''} ` +
+    [r.gap < 0 ? `ขาด Forecast ${nf(-r.gap)} เคส` : '', r.gr != null && r.gr < 0 ? `ติดลบ ${Math.abs(r.gr)}%` : ''].filter(Boolean).join(' · ')).join('\n');
+  const good = (o.rows || []).filter(r => r.gap >= 0 && r.gr != null && r.gr >= 0);
+  if (good.length && o.rows.length > 1) t += '\n\n👏 ' + good.map(r => `${r.code}${r.nick ? ' @' + r.nick : ''}`).join(' · ') + ' ผ่าน Forecast และเติบโต';
+  return t;
+}
+function lsGauge(p, f) {   // เกจครึ่งวงกลมแบบเรียบ สำหรับรูป
+  const P = Math.max(0, Math.min(100, p)), a = Math.PI * (1 - Math.min(1, f)), mx = 100 + 82 * Math.cos(a), my = 100 - 82 * Math.sin(a);
+  const c = p >= f * 100 ? '#0B6B3A' : p >= f * 80 ? '#B86E00' : '#A01C34';
+  return `<svg viewBox="0 0 200 110"><path d="M18 100 A82 82 0 0 1 182 100" fill="none" stroke="#E6EAF1" stroke-width="13" stroke-linecap="round"/>
+    <path d="M18 100 A82 82 0 0 1 182 100" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(0.5, P)} 100"/>
+    <line x1="${100 + 66 * Math.cos(a)}" y1="${100 - 66 * Math.sin(a)}" x2="${mx + 8 * Math.cos(a)}" y2="${my - 8 * Math.sin(a)}" stroke="#121B2E" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+async function lsOpen(s) {
+  const day = +String(s.latest || '').slice(8) || 1, dim = new Date(+s.month.slice(0, 4), +s.month.slice(5, 7), 0).getDate();
+  const isTeam = !!SALES_TEAM, code = SALES_TEAM || SALES_HUB, tm = isTeam ? teamOf(SALES_TEAM) : null;
+  const tot = lsCalc(s.mtd.apps, s.target, s.prevMtd && s.prevMtd.apps, day, dim);
+  const dayT = Math.round(s.target / dim), p = pct(s.mtd.apps, s.target), paceP = pct(s.mtd.apps, tot.paceT);
+  document.querySelectorAll('.lsdim,#lscard').forEach(x => x.remove());
+  document.body.insertAdjacentHTML('beforeend', `<div class="lsdim" id="lsdim"><div class="lssh" role="dialog" aria-modal="true" aria-labelledby="lsh"><div class="grab"></div>
+    <div class="lshd"><h2 id="lsh">ส่งผลงาน ${esc(code)} เข้าไลน์</h2><button id="lsx" aria-label="ปิด">✕</button></div>
+    <div class="lstabs" role="tablist"><button role="tab" aria-selected="true" data-k="img">1. รูป</button><button role="tab" aria-selected="false" data-k="txt">2. ข้อความ</button></div>
+    <div id="lspimg"><img class="lsimg" id="lsimg" alt="รูปผลงาน ${esc(code)}"><p class="lsnote" id="lsst">กำลังสร้างรูป…</p>
+      <div class="lsbtns"><button id="lsshare">แชร์รูปเข้าไลน์</button><a class="o" id="lsdl" download="ผลงาน-${esc(code)}.png">บันทึกรูป</a></div></div>
+    <div id="lsptxt" hidden><textarea class="lstx" id="lstx" aria-label="ข้อความส่งไลน์">กำลังเตรียมข้อความ…</textarea>
+      <div class="lsbtns"><button id="lscp">คัดลอกข้อความ</button><button class="o" id="lsnext">กลับไปที่รูป</button></div>
+      <p class="lsnote">แก้ข้อความในกล่องได้ก่อนคัดลอก · ในไลน์ให้ลบ @ชื่อ แล้วพิมพ์ @ เลือกชื่อจากกลุ่มอีกที แท็กถึงจะแจ้งเตือน</p></div>
+  </div></div>`);
+  const dimEl = document.getElementById('lsdim'), close = () => { dimEl.remove(); const c = document.getElementById('lscard'); if (c) c.remove(); };
+  document.getElementById('lsx').onclick = close; dimEl.onclick = e => { if (e.target === dimEl) close(); };
+  const tab = k => { dimEl.querySelectorAll('.lstabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k)); document.getElementById('lspimg').hidden = k !== 'img'; document.getElementById('lsptxt').hidden = k !== 'txt'; };
+  dimEl.querySelectorAll('.lstabs button').forEach(b => b.onclick = () => tab(b.dataset.k));
+  document.getElementById('lsnext').onclick = () => tab('img');
+  // ชื่อเล่น + แถวรายทีม
+  const roster = await lsRoster();
+  const nick = isTeam ? lsWho(roster, 'TM', '', SALES_TEAM) : lsWho(roster, 'HRM', SALES_HUB);
+  const tag = isTeam ? `TM ${SALES_TEAM}` : `Hub RM ${SALES_HUB}`;
+  const rows = isTeam ? [] : s.teams.filter(t => t.target).map(t => ({ code: t.code, name: t.name, nick: lsWho(roster, 'TM', '', t.code), ...lsCalc(t.apps, t.target, t.prev, day, dim) }))
+    .sort((a, b) => a.gap - b.gap);
+  document.getElementById('lstx').value = lsMsg({ tag, nick, gap: tot.gap, gr: tot.gr, rows });
+  // การ์ดรูป
+  const now = new Date();
+  const wd = now.toLocaleDateString('th-TH', { weekday: 'short' }), mo = now.toLocaleDateString('th-TH', { month: 'short' });
+  const tone = (v, g, a) => v >= g ? '#0B6B3A' : v >= a ? '#B86E00' : '#A01C34';
+  const gc = tot.gr == null ? '#5A6478' : tot.gr >= 0 ? '#0B6B3A' : tot.gr >= -10 ? '#B86E00' : '#A01C34';
+  const title = isTeam ? `ทีม ${SALES_TEAM}${nick ? ' · TM ' + nick : ''}` : `Hub ${SALES_HUB}${nick ? ' · Hub RM ' + nick : ''}`;
+  const sub = isTeam ? [tm && tm.name, tm && tm.hub && 'Hub ' + tm.hub].filter(Boolean).join(' · ') : [SALES_AM, `${rows.length} ทีม`].filter(Boolean).join(' · ');
+  document.body.insertAdjacentHTML('beforeend', `<div id="lscard" aria-hidden="true">
+    <div class="h"><div class="hl"><div class="cal"><i style="background:${DAY_COLOR[now.getDay()][0]};color:${DAY_COLOR[now.getDay()][1]}">${esc(mo)}</i><b>${now.getDate()}</b><small>${esc(wd)}</small></div>
+      <div><h3>${esc(title)}</h3><p>${esc(sub)} · ข้อมูลถึง ${esc(thDay(s.latest))}</p></div></div>
+      <div class="g"><div class="gg">${lsGauge(p, day / dim)}<b>${p}%</b></div>
+        <div class="gt"><small>ยอดสะสมเทียบเป้า</small><div class="v">${nf(s.mtd.apps)} <span>/ ${nf(s.target)} เคส</span></div><small>เป้าตามวัน ${Math.round(day / dim * 100)}% · ทำได้ ${paceP}%</small></div></div></div>
+    <div class="k"><div style="--c:${tone(paceP, 100, 80)}"><span>${tot.gap < 0 ? 'ขาด Forecast (เคส)' : 'เกิน Forecast (เคส)'}</span><b>${lsSign(tot.gap)}</b><small>${esc(thDay(s.latest).replace(/ \d{4}$/, ''))} ได้ ${nf(s.today.apps)} · เป้า ${nf(dayT)}/วัน</small></div>
+      <div style="--c:${gc}"><span>เติบโตจากเดือนก่อน</span><b>${tot.gr == null ? '—' : (tot.gr >= 0 ? '+' : '−') + Math.abs(tot.gr) + '%'}</b><small>${s.prevMtd ? `เดือนก่อนวันที่ 1–${day} ได้ ${nf(s.prevMtd.apps)}` : 'รอข้อมูลเดือนก่อน'}</small></div></div>
+    ${rows.length ? `<table><thead><tr><th>ทีม (TM)</th><th>สะสม</th><th>เทียบ Forecast</th><th>เติบโต</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.code)}${r.nick ? ' · ' + esc(r.nick) : ''}</td><td>${nf(r.paceT + r.gap)}</td>
+      <td style="color:${r.gap >= 0 ? '#0B6B3A' : r.gap >= -r.paceT * .2 ? '#B86E00' : '#A01C34'}">${lsSign(r.gap)}</td><td style="color:${r.gr == null ? '#5A6478' : r.gr >= 0 ? '#0B6B3A' : '#A01C34'}">${r.gr == null ? '—' : (r.gr >= 0 ? '+' : '−') + Math.abs(r.gr) + '%'}</td></tr>`).join('')}</tbody></table>` : ''}
+    <div class="ft">Forecast = เป้าตามจำนวนวันที่ผ่านไป · เติบโต = เทียบเดือนก่อนช่วงวันเดียวกัน · SCAP ออฟฟิศ</div></div>`);
+  const st = document.getElementById('lsst');
+  try {
+    if (!window.html2canvas) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const cv = await html2canvas(document.getElementById('lscard'), { scale: 2, backgroundColor: '#F3F5F9', logging: false });
+    const url = cv.toDataURL('image/png'), img = document.getElementById('lsimg');
+    img.src = url; document.getElementById('lsdl').href = url;
+    st.textContent = 'กดค้างที่รูปเพื่อบันทึกหรือส่งต่อได้ด้วย';
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), file = new File([blob], `ผลงาน-${code}.png`, { type: 'image/png' });
+    const sh = document.getElementById('lsshare');
+    if (navigator.canShare && navigator.canShare({ files: [file] })) sh.onclick = () => navigator.share({ files: [file] }).catch(() => {});
+    else sh.onclick = () => toast('เครื่องนี้แชร์รูปตรงไม่ได้ กดค้างที่รูปเพื่อบันทึก หรือกด "บันทึกรูป"');
+  } catch (e) { st.textContent = 'สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง หรือแคปหน้าจอแทน'; }
+  document.getElementById('lscp').onclick = async () => {
+    const ta = document.getElementById('lstx');
+    try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); }
+    toast('คัดลอกข้อความแล้ว ไปวางในไลน์ได้เลย');
+  };
+}
 function viewRegister(lineName) {
   app.innerHTML = `<div class="card single"><h1>ลงทะเบียนครั้งแรก</h1>
     <p>สวัสดีคุณ ${esc(lineName)} กรุณากรอกรหัสพนักงาน ระบบจะส่งให้ผู้ดูแลอนุมัติก่อนเข้าใช้งาน</p>
