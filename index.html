@@ -558,6 +558,15 @@ const DAILY_URL = 'https://script.google.com/macros/s/AKfycbyM_FY8Xe4QH4I3R8I_pV
 const BROCHURE_URL = 'https://script.google.com/macros/s/AKfycbw9MQYA4jxKHSEP_pDRTJYjBhbGz00X4_oYpi8L8zr2XEvR_l1MR1QI9poRoO6Rcrh62g/exec';
 // หนังสือลงโทษทางวินัย (Apps Script) · เข้าด้วย LINE ผ่าน officeTicket: ?tool=report = Hub RM ขึ้นไป · ?tool=letter = ผู้อำนวยการ · ?tool=pip = แผน PIP (Hub RM ขึ้นไป)
 const DISC_URL = 'https://script.google.com/macros/s/AKfycbxf2rnl6s616HuhTfCwABdjwhIfJC95gTHU-y3Ca4auLBbSQlwFZNyDcchI1Sno-UVAnQ/exec';
+// ฟอร์มเบิกค่าเดินทาง (Apps Script ทำงานในบัญชี Google ของผู้ใช้) · ส่ง LINE token ไปหลัง # → ฟอร์มถามหลังบ้านออฟฟิศ (action me) แล้วเติมชื่อ/รหัส/ตำแหน่งให้
+// เปิดนอก LINE (Chrome/Safari) เพราะต้องล็อกอิน Google · # ไม่ถูกส่งไปเซิร์ฟเวอร์
+const TRAVEL_URL = 'https://script.google.com/macros/s/AKfycbxUjfm1tsqELXLrS_TWLasFPESAJE9TnXKL8opYTn6vEpyNmYPJm0CngKctbHe-0Eu3/exec';
+function openTravel() {
+  const tok = liff.getDecodedIDToken && liff.getDecodedIDToken();
+  if (tok && tok.exp * 1000 < Date.now() + 5 * 60000) return signedOut();
+  const url = TRAVEL_URL + '#vo=' + encodeURIComponent(liff.getIDToken() || '');
+  if (liff.isInClient && liff.isInClient()) liff.openWindow({ url, external: true }); else window.open(url, '_blank', 'noopener');
+}
 const ROOMS = {
   hr: { title: 'ฝ่ายทรัพยากรบุคคล', sub: 'รายงานเหตุการณ์ · แผน PIP · Hub RM ขึ้นไป', tools: () => [
     { ic: 'hr', color: 'var(--red)', name: 'รายงานเหตุการณ์', desc: 'ส่งเรื่องพนักงานทำผิดระเบียบให้ผู้อำนวยการ · เข้าด้วย LINE ไม่ต้องกรอกรหัส', run: b => openField(b, DISC_URL + '?tool=report', { name: 'แบบรายงาน' }) },
@@ -584,7 +593,8 @@ const ROOMS = {
   ] },
   visit: { title: 'ห้องลงพื้นที่', sub: 'วางแผนเยี่ยมร้าน เช็คอินหน้างาน และรายงานประจำวันของทีม · TM ขึ้นไป', tools: () => [
     { ic: 'visit', color: 'var(--green)', name: 'ปฏิทินลงพื้นที่', desc: 'วางแผนเยี่ยมร้าน · เช็คอิน · เข้าด้วย LINE ไม่ต้องกรอกรหัส', run: b => openField(b) },
-    { ic: 'admin', color: 'var(--navy)', name: 'รายงานประจำวัน TM', desc: 'ส่งยอดประจำวันของทีม · เข้าด้วย LINE ไม่ต้องกรอกรหัส', run: b => openField(b, DAILY_URL, { name: 'รายงานประจำวัน', fallback: true }) }
+    { ic: 'admin', color: 'var(--navy)', name: 'รายงานประจำวัน TM', desc: 'ส่งยอดประจำวันของทีม · เข้าด้วย LINE ไม่ต้องกรอกรหัส', run: b => openField(b, DAILY_URL, { name: 'รายงานประจำวัน', fallback: true }) },
+    { ic: 'admin', color: 'var(--red)', name: 'เบิกค่าเดินทาง', desc: 'ใบขออนุมัติปฏิบัติงานนอกสถานที่ · ชื่อ รหัส ตำแหน่งขึ้นให้เองจาก LINE · เปิดใน Chrome/Safari', run: () => openTravel() }
   ] }
 };
 function viewRoom(key) {
