@@ -570,7 +570,7 @@ function openTravel() {
   const tok = liff.getDecodedIDToken && liff.getDecodedIDToken();
   if (tok && tok.exp * 1000 < Date.now() + 5 * 60000) return signedOut();
   const url = TRAVEL_URL + '#vo=' + encodeURIComponent(liff.getIDToken() || '');
-  if (liff.isInClient && liff.isInClient()) liff.openWindow({ url, external: true }); else window.open(url, '_blank', 'noopener');
+  if (liff.isInClient && liff.isInClient()) liff.openWindow({ url, external: true }); else location.href = url;   // นอก LINE เปิดในแท็บนี้ (กันเบราว์เซอร์บล็อกหน้าต่างใหม่)
 }
 const ROOMS = {
   hr: { title: 'ฝ่ายทรัพยากรบุคคล', sub: 'รายงานเหตุการณ์ · แผน PIP · Hub RM ขึ้นไป', tools: () => [
@@ -966,6 +966,10 @@ function go(key) {
     if (topScope() === 'SELF') return toast('Dashboard เปิดได้ตั้งแต่ระดับ TM ขึ้นไป');
     if (key === 'dash2' && !canV2()) return toast('Dashboard V2 เปิดได้ตั้งแต่ระดับ Hub RM ขึ้นไป');
     return openDash(null, key === 'dash2' ? 'v2.html' : undefined);
+  }
+  if (key === 'travel') {   // ลิงก์จากฟอร์มเบิกค่าเดินทาง (ปุ่มล็อกอินด้วย LINE): ล็อกอินแล้วเปิดฟอร์มพร้อมชื่อเลย
+    viewLobby(ME, PROFILE);
+    return openTravel();
   }
   if (key === 'field') {   // ลิงก์ตรงจากเมนู LINE: เปิดปฏิทินลงพื้นที่เลย
     viewLobby(ME, PROFILE);
