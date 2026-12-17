@@ -174,6 +174,15 @@ textarea{padding:10px;min-height:76px;resize:vertical}
 
 .spots{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:720px){.spots{grid-template-columns:1fr 1fr}}
+.m2sum{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.m2sum .big{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.m2sum small{display:block;color:var(--muted);font-size:12.5px}
+.m2bar{position:relative;height:10px;border-radius:99px;background:var(--track);margin:10px 0 4px;overflow:hidden}
+.m2bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.m2bar .ln{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.55}
+.m2c-g{color:var(--good)}.m2c-w{color:var(--warn)}.m2c-b{color:var(--ink)}
+.m2bg-g{background:var(--good-f)}.m2bg-w{background:var(--warn-f)}.m2bg-b{background:#1f2430}
+.pill.blk{background:#1f2430;color:#fff}
 .spot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .spot.bad{border-top:4px solid var(--bad-f)}.spot.good{border-top:4px solid var(--good-f)}
 .spot h3{font-size:15.5px;font-weight:700}
@@ -210,6 +219,8 @@ textarea{padding:10px;min-height:76px;resize:vertical}
 .bk{display:inline-block;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;line-height:1.7}
 .bk.OD1{background:var(--od1)}.bk.OD2{background:var(--od2)}.bk.OD3{background:var(--od3)}.bk.NPL{background:var(--npl)}
 .bk.st{background:var(--chip);color:var(--muted)}
+.bk.m2{background:var(--bad);color:#fff}
+.bk.dv-a{background:var(--blue-bg);color:var(--blue)}.bk.dv-d{background:var(--good-bg);color:var(--good)}
 .empty{text-align:center;color:var(--muted);padding:32px 12px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:12px;justify-items:center}
 .note{font-size:12.5px;color:var(--muted);margin:10px 2px 0}
 
@@ -282,6 +293,33 @@ textarea{padding:10px;min-height:76px;resize:vertical}
 .form2 input,.form2 select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;min-height:44px;font-size:16px;width:100%}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .sheet.wide{max-width:680px}
+.e-l,.e-r{display:grid;gap:14px;align-content:start;min-width:0}
+/* ===== จอคอม (กว้าง ≥ 1100px) ===== */
+.ltab{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13.5px}
+.ltab th{position:sticky;top:0;background:var(--bg);color:var(--muted);font-weight:600;font-size:12.5px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.ltab td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ltab tr:last-child td{border-bottom:0}
+.ltab tbody tr{cursor:pointer}
+.ltab tbody tr:hover td{background:var(--bg)}
+.ltab tr.m2row td:first-child{box-shadow:inset 3px 0 0 var(--bad-f)}
+.ltab .c b{display:block;font-weight:600}
+.ltab small{display:block;color:var(--muted);font-size:12px}
+.ltab .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ltab .tg{display:flex;flex-wrap:wrap;gap:4px}
+.ltab .nw{white-space:nowrap}
+@media(min-width:1100px){
+  .app{max-width:1480px}
+  #tab-overview:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 440px;column-gap:20px;grid-auto-flow:row dense;align-items:start}
+  #tab-overview>*{grid-column:1/-1}
+  #tab-overview>#m2Sec{grid-column:2;grid-row:span 2;position:sticky;top:12px}
+  #tab-overview>.sec:not(#m2Sec){grid-column:1}
+  #tab-overview .grid2{grid-template-columns:1fr 1fr}
+  .sheet.wide{max-width:1120px}
+  #eBody{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-auto-flow:row dense;column-gap:20px}
+  #eBody>.e-l{grid-column:1}
+  #eBody>.e-r{grid-column:2;grid-row:span 2}
+  .info{grid-template-columns:1fr 1fr 1fr}
+}
 .hidden-f{display:none!important}
 .a-foot .btn,.a-foot .pill{flex:0 0 auto;white-space:nowrap}
 .a-foot .btn.sm{padding:0 12px}
@@ -321,6 +359,7 @@ textarea{padding:10px;min-height:76px;resize:vertical}
       <div class="alert" id="alertBox" hidden></div>
       <div class="kpis" id="kpis"></div>
       <div class="msgbox" id="projNote" hidden></div>
+      <div class="sec" id="m2Sec" hidden></div>
       <div class="sec">
         <div class="toolbar">
           <h2 class="cardh" style="margin:0">ความคืบหน้าการติดตาม</h2>
@@ -405,6 +444,8 @@ textarea{padding:10px;min-height:76px;resize:vertical}
       <div class="fld" id="fldBu"><span class="lab">กลุ่มหนี้</span><div class="seg" data-seg="bu"></div></div>
       <div class="fld" id="fldCyc"><span class="lab">รอบดิว</span><div class="seg" data-seg="cyc"></div></div>
       <div class="fld"><span class="lab">ผู้ขาย</span><div class="seg" data-seg="stype"></div></div>
+      <div class="fld" id="fldM2"><span class="lab">เกณฑ์ OD1+@2MOB</span><div class="seg" data-seg="m2"></div></div>
+      <div class="fld" id="fldDev"><span class="lab">เครื่อง</span><div class="seg" data-seg="dev"></div></div>
       <div class="fld" id="fldOd"><span class="lab">ชนิด OD</span><div class="seg" data-seg="od"></div></div>
       <div class="fld" id="fldBucket"><span class="lab">Bucket</span><div class="seg" data-seg="bucket"></div></div>
       <div class="fld" id="fldHub"><label for="sHub">HUB</label><select id="sHub" data-f="hub"></select></div>
@@ -483,10 +524,15 @@ const Auth = (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const baht=n=>Math.abs(n||0).toLocaleString('en-US',{maximumFractionDigits:0});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const thMonth=ym=>{ const d=new Date(ym+'-01'); return isNaN(d)?ym:d.toLocaleDateString('th-TH',{month:'short',year:'2-digit'}); };
 const thDate=s=>{ if(!s) return '-'; const d=new Date(s); if(isNaN(d)) return s; return d.toLocaleDateString('th-TH',{day:'2-digit',month:'short',year:'2-digit'}); };
 const num=v=>{ const n=parseFloat(v); return isNaN(n)?0:n; };
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const phoneFmt=m=>String(m||'').replace(/^(\d{3})(\d{3})(\d{4})$/,'$1-$2-$3');
+/* วันดิวถัดไปหลังวันนี้ (ใช้แสดงในรายละเอียด) */
+function nextDue(dueDay){ const d=parseInt(dueDay,10); if(!d) return ''; const t=new Date(today());
+  let x=new Date(t.getFullYear(),t.getMonth(),d); if(x<=t) x=new Date(t.getFullYear(),t.getMonth()+1,d);
+  const p=n=>String(n).padStart(2,'0'); return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate()); }
 function dueSince(dueDay, fromISO, toISO){
   const d=parseInt(dueDay,10); if(!d) return 0;
   const from=new Date(fromISO), to=new Date(toISO);
@@ -510,7 +556,7 @@ const HUB_NONE='__NONE__', hubKey=r=>r.hub||HUB_NONE;   // บัญชีที
 
 let OD_DATA=[], LOGS={}, ACKS={}, META={}, EXTRA=0, CYCLE_START='', USERS=[], editUser=null, curId=null, EF={};
 const STL={Staff:'Staff',Dealer:'Dealer'};
-const state={tab:'overview',am:'ALL',hub:'',bu:'ALL',stype:'ALL',cyc:'ALL',od:'ALL',team:'',staff:'',bucket:'',status:'',remain:'',search:'',grp:'team',gsort:'cnt',lsort:'prio',limit:PAGE,gexp:false};
+const state={tab:'overview',am:'ALL',hub:'',bu:'ALL',stype:'ALL',dev:'ALL',m2:'ALL',cyc:'ALL',od:'ALL',team:'',staff:'',bucket:'',status:'',remain:'',search:'',grp:'team',gsort:'cnt',lsort:'prio',limit:PAGE,gexp:false};
 const DEFAULT_STATE=JSON.parse(JSON.stringify(state));
 let AMS=[], BUS=[], CYCS=[], HAS_REMAIN=false, HAS_NEW=false;
 const cycOf=r=>String(parseInt(r.dueDay,10)||0);   // รอบดิว = วันดิวของสัญญา (1, 10, …)
@@ -525,6 +571,20 @@ function load(){
     $('#loader').innerHTML='<div style="color:var(--bad);font-weight:600;text-align:center;padding:20px">โหลดข้อมูลไม่สำเร็จ<br><span style="font-weight:400">'+esc(e.message)+'</span><br><br><button class="btn ghost sm" type="button" onclick="resetLoader();load()">ลองใหม่</button></div>';
   });
 }
+/* เครื่อง: Apple / Android (คอลัมน์ device ใน OD_Master) */
+function devOf(v){ v=String(v||'').trim().toLowerCase(); return v==='apple'?'Apple':v==='android'?'Android':''; }
+/* เกณฑ์ OD1+@2MOB: เดือนดิวแรกนับเป็น MOB1 → สัญญาดิวแรกเดือนก่อนหน้าเดือนข้อมูล ถูกวัด @2MOB ณ สิ้นเดือนนี้ = ต้องเก็บรอบนี้ */
+function ymOf(v){ v=String(v||'').trim(); let m=v.match(/^(\d{4})-(\d{1,2})/); if(m) return m[1]+'-'+m[2].padStart(2,'0');
+  m=v.match(/^(\d{1,2})[-\/](\d{4})/); return m?m[2]+'-'+m[1].padStart(2,'0'):''; }
+function prevYm(iso){ const y=+iso.slice(0,4), m=+iso.slice(5,7); return m===1?(y-1)+'-12':y+'-'+String(m-1).padStart(2,'0'); }
+let MOB2_YM='', MOB2B=[];
+const M2_Y=0.0253, M2_B=0.10;   // เกณฑ์ใบเหลือง 2.53% · ใบดำ 10%
+const m2Tone=p=>p>=M2_B?'b':p>=M2_Y?'w':'g';
+const m2Lab=p=>p>=M2_B?'ใบดำ':p>=M2_Y?'ใบเหลือง':'ผ่านเกณฑ์';
+/* จำนวนที่ต้องเก็บเพิ่มให้ % ค้าง ต่ำกว่า 2.53% */
+const m2Need=(od,base)=>base>0?Math.max(0,od-(Math.ceil(base*M2_Y)-1)):0;
+/* ยังนับเป็นค้าง @2MOB: ยังไม่ชำระ (iPhone ที่ยึดเครื่องแล้วไม่นับ · Android ยึดแล้วยังนับ) */
+const m2Open=r=>r.mob2 && r._st!=='PAID' && !(r.device==='Apple' && r._st==='SEIZE');
 function normLog(o){ return {ts:o.ts, by:o.by, status:o.status, channel:o.channel, date:o.apptDate||'', amt:num(o.apptAmt), note:o.note||''}; }
 function onData(res){
   META=res.meta||{};
@@ -538,11 +598,14 @@ function onData(res){
     dueAmt:num(m.dueAmt), overdueAmt:num(m.overdueAmt), lateFee:num(m.lateFee), overdueInst:num(m.overdueInst), lastPay:m.lastPay||'', model:m.model||'',
     asOf:String(m.asOf||m.dataDate||m.snapshotDate||m.snapshot_date||'').trim(),
     hub:String(m.hub||'').trim(), hubName:String(m.hubName||'').trim(), hubMgr:String(m.hubMgr||'').trim(),
-    staffType:(String(m.staffType||m.staff_type||'Staff').trim()==='Dealer'?'Dealer':'Staff')
+    staffType:(String(m.staffType||m.staff_type||'Staff').trim()==='Dealer'?'Dealer':'Staff'),
+    device:devOf(m.device)
   }));
   const _rd = META.reportDate || today();
   const _td = today();
   CYCLE_START = cycleStartOf(_rd);
+  MOB2_YM = prevYm(_rd);
+  MOB2B=(res.mob2Base||[]).filter(b=>ymOf(b.firstDue)===MOB2_YM).map(b=>({staff:String(b.staff||'').trim(),teamCode:String(b.teamCode||'').trim(),am:String(b.am||'').trim(),hub:String(b.hub||'').trim(),units:num(b.units),apple:num(b.apple)}));
   EXTRA = 0;
   OD_DATA.forEach(r=>{
     r._id=r.contractNo; r._oa=Math.abs(r.overdueAmt||0);
@@ -552,6 +615,7 @@ function onData(res){
     if(r.remainTerm>0 && ti>r.remainTerm){ ti=r.remainTerm; add=Math.max(0,ti-Math.abs(r.overdueInst||0)); }
     r._add=add; r._tgtInst=ti; r._tgtAmt=r._oa+add*(r.installment||0);
     if(ti>0) r.bucket = ti===1?'OD1' : ti===2?'OD2' : ti===3?'OD3' : 'NPL';
+    r.mob2 = ymOf(r.dueMonth)===MOB2_YM;
     r._hay=(r.customer+r.contractNo+r.mobile).toLowerCase().replace(/[\s-]/g,'');
     if(add>0) EXTRA++;
   });
@@ -633,6 +697,8 @@ function filtered(skip){
     if(skip!=='hub' && state.hub && hubKey(r)!==state.hub) return false;
     if(skip!=='bu' && state.bu!=='ALL' && r.bu!==state.bu) return false;
     if(skip!=='stype' && state.stype!=='ALL' && r.staffType!==state.stype) return false;
+    if(skip!=='dev' && state.dev!=='ALL' && r.device!==state.dev) return false;
+    if(skip!=='m2' && state.m2==='Y' && !r.mob2) return false;
     if(skip!=='cyc' && state.cyc!=='ALL' && cycOf(r)!==state.cyc) return false;
     if(skip!=='od' && state.od==='NEW' && !r.newOD) return false;
     if(skip!=='remain' && !matchRemain(r)) return false;
@@ -645,7 +711,7 @@ function filtered(skip){
 }
 const sum=(rows,f)=>rows.reduce((s,r)=>s+f(r),0);
 
-function inScope(r){ return (state.am==='ALL'||r.am===state.am) && (!state.hub||hubKey(r)===state.hub) && (state.bu==='ALL'||r.bu===state.bu) && (state.stype==='ALL'||r.staffType===state.stype) && (state.cyc==='ALL'||cycOf(r)===state.cyc); }
+function inScope(r){ return (state.am==='ALL'||r.am===state.am) && (!state.hub||hubKey(r)===state.hub) && (state.bu==='ALL'||r.bu===state.bu) && (state.stype==='ALL'||r.staffType===state.stype) && (state.dev==='ALL'||r.device===state.dev) && (state.cyc==='ALL'||cycOf(r)===state.cyc); }
 function keepScope(){
   if(state.hub && !OD_DATA.some(r=>(state.am==='ALL'||r.am===state.am) && hubKey(r)===state.hub)){ state.hub=''; }
   if(state.team && !OD_DATA.some(r=>inScope(r) && r.teamCode===state.team)){
@@ -658,7 +724,7 @@ function keepScope(){
 }
 function clearFilters(){
   state.team=state.staff=state.bucket=state.status=state.remain=state.search='';
-  state.od='ALL'; state.bu='ALL'; state.am='ALL'; state.stype='ALL'; state.cyc='ALL'; state.hub='';
+  state.od='ALL'; state.bu='ALL'; state.am='ALL'; state.stype='ALL'; state.dev='ALL'; state.m2='ALL'; state.cyc='ALL'; state.hub='';
   state.limit=PAGE; $('#q').value='';
   render();
 }
@@ -670,6 +736,8 @@ function activeFilters(){
   if(state.hub) c.push([state.hub===HUB_NONE?'ไม่ระบุ HUB':'HUB '+state.hub,()=>{state.hub='';state.team='';state.staff='';}]);
   if(state.bu!=='ALL') c.push(['กลุ่มหนี้ '+state.bu,()=>{state.bu='ALL';}]);
   if(state.stype!=='ALL') c.push([STL[state.stype]||state.stype,()=>{state.stype='ALL';}]);
+  if(state.dev!=='ALL') c.push([state.dev,()=>{state.dev='ALL';}]);
+  if(state.m2==='Y') c.push(['@2MOB รอบนี้',()=>{state.m2='ALL';}]);
   if(state.cyc!=='ALL') c.push(['ดิว '+state.cyc,()=>{state.cyc='ALL';}]);
   if(state.od==='NEW') c.push(['New OD',()=>{state.od='ALL';}]);
   if(state.remain) c.push(['งวดคงเหลือ '+(REMAINLAB[state.remain]||state.remain),()=>{state.remain='';}]);
@@ -721,7 +789,43 @@ function renderOverview(){
   const tg=group(rows,'team').filter(x=>x.n>=5).map(x=>(x.p=x.fu/x.n,x));
   const low=tg.slice().sort((a,b)=>a.p-b.p).slice(0,3), hi=tg.slice().sort((a,b)=>b.p-a.p).slice(0,3);
   const sp=(cls,h,d,list)=>`<div class="spot ${cls}"><h3>${h}</h3><div class="d">${d}</div>${list.map(x=>`<button class="srow" type="button" data-act="grow" data-g="team" data-k="${encodeURIComponent(x.k)}"><span><b>${esc(x.t)}</b><small>${esc(x.s)} · ${x.n} บัญชี · ยังไม่ติดตาม ${x.n-x.fu}</small></span><span class="big" style="color:var(--${toneVar(tone(x.p))})">${Math.round(x.p*100)}%</span></button>`).join('')}</div>`;
+  renderM2();
   $('#spots').innerHTML=tg.length>=2?sp('bad','3 ทีมที่ต้องเร่งติดตาม','ติดตามแล้วน้อยที่สุด · แตะเพื่อดูรายชื่อ',low)+sp('good','3 ทีมติดตามดีที่สุด','ติดตามแล้วมากที่สุด · เป็นตัวอย่างให้ทีมอื่น',hi):'';
+}
+function renderM2(){
+  const box=$('#m2Sec');
+  if(!MOB2B.length){ box.hidden=true; return; }
+  const inS=x=>(state.am==='ALL'||x.am===state.am)&&(!state.hub||(x.hub||HUB_NONE)===state.hub)&&(!state.team||x.teamCode===state.team)&&(!state.staff||x.staff===state.staff);
+  const g=state.grp==='hub'?'hub':state.grp==='staff'?'staff':'team';
+  const kOf=x=>g==='hub'?(x.hub||HUB_NONE):g==='staff'?x.staff:x.teamCode;
+  const bU=b=>state.dev==='Apple'?b.apple:state.dev==='Android'?b.units-b.apple:b.units;
+  const m=new Map(), get=k=>{ let o=m.get(k); if(!o){ o={k:k,base:0,od:0,paid:0,t:k,s:''}; m.set(k,o);} return o; };
+  MOB2B.filter(inS).forEach(b=>{ const o=get(kOf(b)); o.base+=bU(b); });
+  OD_DATA.filter(r=>r.mob2 && (state.dev==='ALL'||r.device===state.dev) && inS({am:r.am,hub:hubKey(r),teamCode:r.teamCode,staff:r.staff})).forEach(r=>{
+    const o=get(g==='hub'?hubKey(r):g==='staff'?r.staff:r.teamCode);
+    if(g==='team'){ o.t=r.teamCode+' · '+(r.teamName||''); o.s=r.tm?'TM '+r.tm:''; }
+    else if(g==='staff'){ o.s=r.teamCode; }
+    else { o.t=r.hub?r.hub+' · '+(r.hubName||''):'ไม่ระบุ HUB'; }
+    if(m2Open(r)) o.od++; else if(r._st==='PAID') o.paid++; });
+  const all=[...m.values()].filter(o=>o.base>0||o.od>0);
+  const B=sum(all,o=>o.base), O=sum(all,o=>o.od), P=sum(all,o=>o.paid), p=B?O/B:0, need=m2Need(O,B);
+  const pct=x=>(x*100).toFixed(2)+'%';
+  const list=all.filter(o=>o.od>0).map(o=>(o.p=o.base?o.od/o.base:1,o.need=o.base?m2Need(o.od,o.base):o.od,o)).sort((a,b)=>(b.need-a.need)||(b.p-a.p));
+  const pass=all.filter(o=>o.base>0&&o.od/o.base<M2_Y).length, nb=all.filter(o=>o.base>0).length;
+  const shown=state.m2exp?list:list.slice(0,6);
+  const gl={team:'ทีม',staff:'คน',hub:'HUB'}[g];
+  const w=Math.min(100,p/0.12*100);
+  box.hidden=false;
+  box.innerHTML=`<h2 class="cardh" style="margin:0">เกณฑ์ OD1+@2MOB <span class="pill n">ดิวแรก ${esc(thMonth(MOB2_YM))} · วัดสิ้นเดือนนี้</span></h2>
+  <div class="spot" style="margin-top:10px">
+    <div class="m2sum"><div><small>ค้าง / สัญญาดิวแรก${state.dev!=='ALL'?' ('+esc(state.dev)+')':''}</small><div class="big m2c-${m2Tone(p)}">${pct(p)}</div><small>ค้าง ${O.toLocaleString()} จาก ${B.toLocaleString()} สัญญา · ชำระแล้ว ${P.toLocaleString()}</small></div>
+      <div style="text-align:right"><span class="pill ${({g:'g',w:'w',b:'blk'})[m2Tone(p)]}">${m2Lab(p)}</span><small style="margin-top:6px">${need?'ต้องเก็บอีก <b style="color:var(--bad)">'+need.toLocaleString()+'</b> ราย ให้ต่ำกว่า 2.53%':'ต่ำกว่า 2.53% แล้ว'}</small></div></div>
+    <div class="m2bar"><i class="m2bg-${m2Tone(p)}" style="width:${w}%"></i><span class="ln" style="left:${M2_Y/0.12*100}%"></span><span class="ln" style="left:${M2_B/0.12*100}%"></span></div>
+    <small style="color:var(--muted);font-size:12px">เส้น = 2.53% (ใบเหลือง) · 10% (ใบดำ) · ผ่านเกณฑ์ ${pass}/${nb} ${gl} · iPhone ที่ยึดเครื่องแล้วไม่นับ</small>
+    ${list.length?`<div class="d" style="margin-top:10px;font-size:12.5px;color:var(--muted)">ราย${gl}ที่ยังค้าง · เรียงตามจำนวนที่ต้องเก็บ · แตะเพื่อดูรายชื่อ</div>`:''}
+    ${shown.map(o=>`<button class="srow" type="button" data-act="m2go" data-g="${g}" data-k="${encodeURIComponent(o.k)}"><span><b>${esc(o.t)}</b><small>${o.s?esc(o.s)+' · ':''}ค้าง ${o.od} จาก ${o.base||'?'}${o.base?'':' (ไม่พบตัวหารใน MACRO)'}${o.need?' · ต้องเก็บอีก '+o.need:''}</small></span><span class="big m2c-${o.base?m2Tone(o.p):'b'}" style="font-size:17px;font-weight:800;white-space:nowrap">${o.base?pct(o.p):'-'}</span></button>`).join('')}
+    ${list.length>6?`<button class="btn ghost sm more" type="button" data-act="m2exp">${state.m2exp?'แสดงน้อยลง':'ดูทั้งหมด ('+list.length+')'}</button>`:''}
+  </div>`;
 }
 function group(rows,g){
   const m=new Map();
@@ -758,15 +862,33 @@ function acctCard(r,miss){
   return `<article class="acct" data-act="open" data-id="${esc(r._id)}">
     <div class="a-top"><div class="a-who"><b>${esc(r.customer||'(ไม่มีชื่อ)')}</b><div class="a-sub">${esc(r.contractNo)}${tel}</div></div>
       <div class="a-amt"><small>ยอดค้าง</small><b>฿${baht(r._oa)}</b>${r.lateFee>0?`<span>ค่าปรับ ฿${baht(r.lateFee)}</span><em>(ถ้าเกินวันที่ 6)</em>`:''}</div></div>
-    <div class="a-tags"><span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}<span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span><span>${esc(r.teamCode)} · ${esc(r.staff)}</span>${r._add>0?`<span>ครบดิวเพิ่ม +${r._add} งวด</span>`:''}</div>
+    <div class="a-tags">${r.mob2?'<span class="bk m2">⚑ @2MOB ต้องเก็บรอบนี้</span>':''}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}<span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span><span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุเครื่อง')}</span><span>${esc(r.teamCode)} · ${esc(r.staff)}</span>${r._add>0?`<span>ครบดิวเพิ่ม +${r._add} งวด</span>`:''}</div>
     <div class="a-foot"><div class="a-st"><span class="pill ${STCLS[st]||'n'}">${esc(STLAB[st]||st)}</span>${info?`<span>${esc(info)}</span>`:''}${late}${a?`<span>รับทราบโดย ${esc(a.by)}</span>`:''}${e&&e.ts?`<span>ติดต่อล่าสุด ${esc(contactTs(e.ts))}</span>`:''}<span>ชำระล่าสุด ${esc(thDate(r.lastPay))}</span></div>${act}</div></article>`;
 }
+/* จอคอม: แสดงรายการเป็นตาราง (อ่านไล่ได้เร็วกว่าการ์ด) */
+const WIDE=window.matchMedia('(min-width:1100px)');
+function acctTable(rows){
+  return `<div style="grid-column:1/-1;overflow:auto"><table class="ltab"><thead><tr><th>ลูกค้า / สัญญา</th><th>ป้าย</th><th>ทีม · ผู้ขาย</th><th class="r">ยอดค้าง</th><th>สถานะ</th><th>ติดต่อล่าสุด</th><th>ชำระล่าสุด</th><th></th></tr></thead><tbody>${rows.map(r=>{
+    const st=r._st, e=r._last;
+    const info=e&&(activeAppt(r)||st==='MISS'||st==='POSTPONE')&&e.date?'นัด '+thDate(e.date)+(e.amt?' · ฿'+baht(e.amt):''):'';
+    return `<tr class="${r.mob2?'m2row':''}" data-act="open" data-id="${esc(r._id)}">
+      <td class="c"><b>${esc(r.customer||'(ไม่มีชื่อ)')}</b><small>${esc(r.contractNo)}${r.mobile?` · <a href="tel:${esc(r.mobile)}" data-act="tel">${esc(phoneFmt(r.mobile))}</a>`:''}</small></td>
+      <td><div class="tg">${r.mob2?'<span class="bk m2">⚑ @2MOB</span>':''}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}<span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุ')}</span><span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span>${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}</div></td>
+      <td class="nw">${esc(r.teamCode)}<small>${esc(r.staff)}</small></td>
+      <td class="r"><b>฿${baht(r._oa)}</b><small>${r.lateFee>0?'ค่าปรับ ฿'+baht(r.lateFee):''}${r._add>0?(r.lateFee>0?' · ':'')+'+'+r._add+' งวด':''}</small></td>
+      <td><span class="pill ${STCLS[st]||'n'}">${esc(STLAB[st]||st)}</span>${info?`<small>${esc(info)}</small>`:''}</td>
+      <td class="nw">${e&&e.ts?esc(contactTs(e.ts)):'-'}</td>
+      <td class="nw">${esc(thDate(r.lastPay))}</td>
+      <td class="r"><button class="btn pri sm" type="button" data-act="open" data-id="${esc(r._id)}">บันทึกผล</button></td></tr>`; }).join('')}</tbody></table></div>`;
+}
+WIDE.addEventListener('change',()=>{ if(OD_DATA.length) render(); });
 function renderList(){
   const rows=filtered(), k=state.lsort;
-  const cmp={prio:(a,b)=>(PRIO[a._st]-PRIO[b._st])||(b._oa-a._oa),amt:(a,b)=>b._oa-a._oa,name:(a,b)=>a.customer.localeCompare(b.customer,'th'),lastpay:(a,b)=>(a.lastPay||'0').localeCompare(b.lastPay||'0')}[k];
+  const cmp={prio:(a,b)=>(PRIO[a._st]-PRIO[b._st])||(b.mob2-a.mob2)||(b._oa-a._oa),amt:(a,b)=>b._oa-a._oa,name:(a,b)=>a.customer.localeCompare(b.customer,'th'),lastpay:(a,b)=>(a.lastPay||'0').localeCompare(b.lastPay||'0')}[k];
   rows.sort(cmp);
   $('#listCount').textContent=rows.length.toLocaleString()+' บัญชี';
-  const body=rows.slice(0,state.limit).map(r=>acctCard(r,false)).join('');
+  const page=rows.slice(0,state.limit);
+  const body=!page.length?'':WIDE.matches?acctTable(page):page.map(r=>acctCard(r,false)).join('');
   $('#listBody').innerHTML=body||`<div class="empty" style="grid-column:1/-1"><span style="font-weight:600;color:var(--ink)">ไม่พบบัญชีตามเงื่อนไข</span>${ACTCH.length?'<span>กรองอยู่: '+ACTCH.map(x=>esc(x[0])).join(' · ')+'</span>':''}<button class="btn ghost sm" type="button" data-act="clear">ล้างตัวกรองทั้งหมด</button></div>`;
   const mb=$('#lmore'); mb.hidden=rows.length<=state.limit; mb.textContent='แสดงเพิ่ม (เหลือ '+(rows.length-state.limit).toLocaleString()+')';
 }
@@ -849,6 +971,10 @@ function syncSheet(){
   $('#fldCyc').classList.toggle('hidden-f',CYCS.length<=1);
   seg('cyc',[['ALL','ทั้งหมด',tot('cyc')]].concat(CYCS.map(c=>[c,'ดิว '+c,filtered('cyc').filter(r=>cycOf(r)===c).length])));
   seg('stype',[['ALL','ทั้งหมด',tot('stype')],['Staff','Staff',filtered('stype').filter(r=>r.staffType==='Staff').length],['Dealer','Dealer',filtered('stype').filter(r=>r.staffType==='Dealer').length]]);
+  $('#fldM2').classList.toggle('hidden-f',!OD_DATA.some(r=>r.mob2));
+  seg('m2',[['ALL','ทั้งหมด',tot('m2')],['Y','ต้องเก็บรอบนี้',filtered('m2').filter(r=>r.mob2).length]]);
+  $('#fldDev').classList.toggle('hidden-f',!OD_DATA.some(r=>r.device));
+  seg('dev',[['ALL','ทั้งหมด',tot('dev')],['Apple','Apple',filtered('dev').filter(r=>r.device==='Apple').length],['Android','Android',filtered('dev').filter(r=>r.device==='Android').length]]);
   seg('od',[['ALL','ทั้งหมด'],['NEW','New OD']]);
   const bks=[...new Set(OD_DATA.map(r=>r.bucket))].sort();
   $('#fldBucket').classList.toggle('hidden-f',bks.length<=1);   // มี Bucket เดียว = ไม่ต้องให้เลือก
@@ -881,22 +1007,24 @@ function openModal(id){
     ['Bucket',r.bucket+(r.bucketLM?' (เดือนก่อน '+r.bucketLM+')':'')+(r.newOD?' · New OD':'')],['เบอร์โทร',r.mobile||'-'],
     ['ยอดค้าง','฿'+baht(r._oa)],['ค่าปรับ (ถ้าเกินวันที่ 6)',r.lateFee>0?'฿'+baht(r.lateFee):'-'],['งวดค้าง',(r.overdueInst!=null?Math.abs(r.overdueInst):'-')+' งวด'],
     ['งวดคงเหลือ',r.remainTerm?(r.remainTerm+' งวด'+(r.remainValue?' · ฿'+baht(r.remainValue):'')):'-'],
-    ['วันดิว','ทุกวันที่ '+(r.dueDay||'-')+(r._add>0?' · ครบดิวเพิ่ม +'+r._add+' งวด':' · ยังไม่ถึงดิวรอบใหม่')],
+    ['วันดิว','ทุกวันที่ '+(r.dueDay||'-')+(r._add>0?' · ครบดิวเพิ่มหลังวันข้อมูล +'+r._add+' งวด':' · ดิวถัดไป '+thDate(nextDue(r.dueDay)))],
     ['ยอดค้างรวมงวดที่ครบดิว (ไม่รวมค่าปรับ)',r._tgtInst+' งวด · ฿'+baht(r._tgtAmt)],
     ['ค่างวด/เดือน','฿'+baht(r.installment)],['ชำระล่าสุด',thDate(r.lastPay)]
   ];
   if(r.timeOD) info.push(['เคยเป็น OD',r.timeOD]);
+  info.push(['เครื่อง',r.device||'ไม่ระบุ']);
+  if(r.mob2) info.push(['เกณฑ์ OD1+@2MOB','ดิวแรก '+thMonth(MOB2_YM)+' · วัดสิ้นเดือนนี้ ต้องเก็บรอบนี้']);
   if(r.model) info.push(['สินค้า',r.model]);
   let ackHtml='';
   if(r._st==='MISS'){ const a=ackOf(r);
     ackHtml=`<div class="info" style="margin-top:0"><div style="grid-column:1/-1"><span>การรับทราบ (TM / Hub RM)</span><b>${a?'✓ รับทราบแล้ว โดย '+esc(a.by)+' · '+esc(new Date(a.ts).toLocaleString('th-TH')):'ยังไม่รับทราบ'}</b></div></div>`; }
-  $('#eBody').innerHTML=`<div class="info">${info.map(x=>`<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>${ackHtml}
-   <div class="fld"><span class="lab">สถานะการติดต่อ</span><div class="opts" id="eSt">${ST_OPTS.map(s=>`<button type="button" data-act="ef" data-k="st" data-v="${s}" aria-pressed="${s===EF.st}">${STLAB[s]}</button>`).join('')}</div></div>
+  $('#eBody').innerHTML=`<div class="e-l"><div class="info">${info.map(x=>`<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>${ackHtml}</div>
+   <div class="e-r"><div class="fld"><span class="lab">สถานะการติดต่อ</span><div class="opts" id="eSt">${ST_OPTS.map(s=>`<button type="button" data-act="ef" data-k="st" data-v="${s}" aria-pressed="${s===EF.st}">${STLAB[s]}</button>`).join('')}</div></div>
    <div class="fld"><span class="lab">ช่องทาง</span><div class="seg" id="eCh">${['โทรศัพท์','ลงพื้นที่','LINE','SMS','อื่นๆ'].map(c=>`<button type="button" data-act="ef" data-k="ch" data-v="${c}" aria-pressed="${c===EF.ch}">${c}</button>`).join('')}</div></div>
    <div class="two" id="eDt"><div class="fld"><label for="eDate">วันที่นัดชำระ</label><input type="date" id="eDate" min="${today()}"></div><div class="fld"><label for="eAmt">ยอดที่นัด (บาท)</label><input type="number" id="eAmt" min="0" step="1" inputmode="numeric" value="${Math.round(r._oa)}"></div></div>
    <div class="err" id="eErr" hidden></div>
-   <div class="fld"><label for="eNote">ผลการติดตาม / หมายเหตุ</label><textarea id="eNote" placeholder="รายละเอียดเพิ่มเติม"></textarea></div>
-   <div class="fld"><span class="lab">ประวัติการติดตาม</span><div class="hist" id="mHist"></div></div>`;
+   <div class="fld"><label for="eNote">ผลการติดตาม / หมายเหตุ</label><textarea id="eNote" placeholder="รายละเอียดเพิ่มเติม"></textarea></div></div>
+   <div class="fld e-l"><span class="lab">ประวัติการติดตาม</span><div class="hist" id="mHist"></div></div>`;
   renderHist(id); syncEF(); openOv('#ovEntry');
 }
 function syncEF(){
@@ -938,6 +1066,7 @@ function renderDataInfo(){
     'แยกตาม HUB: '+esc(cnt('hub'))+'<br>'+
     'แยกประเภท: '+esc(cnt('bu'))+'<br>'+
     'แยก Staff/Dealer: '+esc(cnt('staffType'))+'<br>'+
+    'แยก Apple/Android: '+esc(cnt('device'))+'<br>'+
     'แยกตามวันดิว: '+esc(cnt('dueDay'))+'<br>'+
     'บัญชีที่ครบดิวเพิ่มแล้ว: <b>'+EXTRA.toLocaleString()+'</b> (นับถึง '+esc(thDate(today()))+')<br>'+
     'นับผลติดตามตั้งแต่: <b>'+esc(CYCLE_START?thDate(CYCLE_START):'-')+'</b> (ผลก่อนหน้านี้ถือเป็นรอบก่อน)<br>'+
@@ -945,7 +1074,7 @@ function renderDataInfo(){
 }
 $('#btnExport').onclick=()=>{ const flat=[];
   Object.entries(LOGS).forEach(([id,arr])=>{ const r=byId(id)||{};
-    arr.forEach(e=>flat.push({contractNo:id,am:r.am||'',hub:r.hub||'',customer:r.customer||'',bu:r.bu||'',teamCode:r.teamCode||'',teamName:r.teamName||'',staff:r.staff||'',staffType:r.staffType||'',bucket:r.bucket||'',overdueAmt:r._oa||0,lateFee:r.lateFee||0,remainTerm:r.remainTerm||0,targetInst:r._tgtInst||0,targetAmt:r._tgtAmt||0,status:e.status,statusTH:STLAB[e.status]||e.status,channel:e.channel,apptDate:e.date,apptAmt:e.amt,note:e.note,by:e.by,recordedAt:e.ts})); });
+    arr.forEach(e=>flat.push({contractNo:id,am:r.am||'',hub:r.hub||'',customer:r.customer||'',bu:r.bu||'',teamCode:r.teamCode||'',teamName:r.teamName||'',staff:r.staff||'',staffType:r.staffType||'',device:r.device||'',mob2:r.mob2?'Y':'',bucket:r.bucket||'',overdueAmt:r._oa||0,lateFee:r.lateFee||0,remainTerm:r.remainTerm||0,targetInst:r._tgtInst||0,targetAmt:r._tgtAmt||0,status:e.status,statusTH:STLAB[e.status]||e.status,channel:e.channel,apptDate:e.date,apptAmt:e.amt,note:e.note,by:e.by,recordedAt:e.ts})); });
   if(!flat.length){ toast('ยังไม่มีผลติดตามให้ Export',true); return; }
   const cols=Object.keys(flat[0]);
   const csv='﻿'+cols.join(',')+'\n'+flat.map(o=>cols.map(c=>'"'+(''+(o[c]==null?'':o[c])).replace(/"/g,'""')+'"').join(',')).join('\n');
@@ -1064,8 +1193,12 @@ document.addEventListener('click',e=>{
     case 'clear': clearFilters(); break;
     case 'st': state.status=v; state.limit=PAGE; render(); break;
     case 'rm': { const c=ACTCH[+el.dataset.i]; if(c){ c[1](); keepScope(); state.limit=PAGE; render(); } break; }
-    case 'seg': { const k=el.dataset.k; state[k]=v; if(k==='am'||k==='bu'||k==='stype'||k==='cyc') keepScope(); state.limit=PAGE; render(); break; }
-    case 'grp': state.grp=v; state.gexp=false; render(); break;
+    case 'seg': { const k=el.dataset.k; state[k]=v; if(k==='am'||k==='bu'||k==='stype'||k==='dev'||k==='cyc') keepScope(); state.limit=PAGE; render(); break; }
+    case 'grp': state.grp=v; state.gexp=false; state.m2exp=false; render(); break;
+    case 'm2exp': state.m2exp=!state.m2exp; render(); break;
+    case 'm2go': { const k=decodeURIComponent(el.dataset.k||''), g=el.dataset.g;
+      if(g==='hub'){ state.hub=k; state.team=''; state.staff=''; } else if(g==='team'){ state.team=k; state.staff=''; } else { state.staff=k; }
+      state.m2='Y'; state.status=''; state.bucket=''; state.limit=PAGE; keepScope(); setTab('work'); break; }
     case 'gmore': state.gexp=!state.gexp; render(); break;
     case 'lmore': state.limit+=PAGE; render(); break;
     case 'grow': {
