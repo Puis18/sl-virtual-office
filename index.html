@@ -520,6 +520,7 @@ function viewLobby(me, profile) {
       ${top !== 'SELF' ? `<button class="qk" id="qDash"><i style="background:var(--navy)">${ico('dash', 20)}</i><span><b>Dashboard Daily</b><small>ตามสิทธิ์ของคุณ</small></span></button>
       ${canV2() ? `<button class="qk" id="qDash2"><i style="background:var(--red)">${ico('dash', 20)}</i><span><b>Dashboard V2</b><small>ภาพรวม · ทีม · พนักงาน · Incentive</small></span></button>` : ''}` : ''}
       <button class="qk" id="sum"><i style="background:var(--green)">${ico('sales', 20)}</i><span><b>สรุปยอดขาย</b><small>ทีม · พนักงาน · iOS / Android · ร้าน</small></span></button>
+      ${deptState(DEPT_KEY.indexOf('od')) === 'open' ? `<button class="qk" id="qOD"><i style="background:var(--red)">${ico('od', 20)}</i><span><b>ติดตามหนี้</b><small>ลูกค้าค้างชำระ · บันทึกผล · นัดชำระ</small></span></button>` : ''}
       ${quickDocs().map(qkLink).join('')}
       <button class="qk more" id="qDocs"><i style="background:var(--navy)">${ico('docs', 20)}</i><span><b>เอกสารทั้งหมด</b><small>ค้นหาคู่มือ · สไลด์ · ราคา</small></span></button>
       ${RANK[top] >= RANK.HUB ? `<button class="qk" id="mgr"><i style="background:var(--red)">${ico('staff', 20)}</i><span><b>รายชื่อพนักงาน</b><small>เพิ่ม · แก้ชื่อเล่น · ย้ายทีม · ลบ</small></span></button>` : ''}
@@ -539,6 +540,7 @@ function viewLobby(me, profile) {
   });
   const mg = document.getElementById('mgr'); if (mg) mg.onclick = () => viewStaff();
   const sm = document.getElementById('sum'); if (sm) sm.onclick = () => go('sales');
+  const qo = document.getElementById('qOD'); if (qo) qo.onclick = () => go('od');   // ทางลัดเครื่องมือติดตามหนี้ (collection.html)
   document.getElementById('qDocs').onclick = () => go('docs'); bindRecent(app);
   const qd = document.getElementById('qDash'); if (qd) qd.onclick = () => openDash(qd);
   const q2 = document.getElementById('qDash2'); if (q2) q2.onclick = () => openDash(q2, 'v2.html');
