@@ -152,7 +152,7 @@ button{cursor:pointer}
 .tabs2 button[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink)}
 .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
 .sortsel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-select,input[type=date],input[type=number],textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;min-height:44px;font-size:16px;width:100%}
+select,input[type=date],input[type=number],input[type=text],textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 10px;min-height:44px;font-size:16px;width:100%}
 textarea{padding:10px;min-height:76px;resize:vertical}
 .sortsel select{width:auto;min-height:38px;font-size:14px}
 
@@ -184,6 +184,7 @@ textarea{padding:10px;min-height:76px;resize:vertical}
 .m2c-g{color:var(--good)}.m2c-w{color:var(--warn)}.m2c-b{color:var(--ink)}
 .m2bg-g{background:var(--good-f)}.m2bg-w{background:var(--warn-f)}.m2bg-b{background:#1f2430}
 .pill.blk{background:#1f2430;color:#fff}
+.m2sz{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--warn-bg,#fff4e5);color:var(--ink);font-size:13px}
 @media(min-width:1100px){.m2box{max-height:min(78vh,900px);overflow-y:auto;overscroll-behavior:contain}}
 .ghd{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;padding:10px 2px 2px;border-bottom:1px solid var(--line)}
 .ghd small{color:var(--bad);font-weight:600;font-size:12.5px}
@@ -224,6 +225,8 @@ textarea{padding:10px;min-height:76px;resize:vertical}
 .bk.OD1{background:var(--od1)}.bk.OD2{background:var(--od2)}.bk.OD3{background:var(--od3)}.bk.NPL{background:var(--npl)}
 .bk.st{background:var(--chip);color:var(--muted)}
 .bk.m2{background:var(--bad);color:#fff}
+.bk.m2s{background:var(--warn-f);color:#fff}
+.bk.m2late{background:#7a0f0f;color:#fff}
 .bk.dv-a{background:var(--blue-bg);color:var(--blue)}.bk.dv-d{background:var(--good-bg);color:var(--good)}
 .empty{text-align:center;color:var(--muted);padding:32px 12px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:12px;justify-items:center}
 .note{font-size:12.5px;color:var(--muted);margin:10px 2px 0}
@@ -259,7 +262,10 @@ textarea{padding:10px;min-height:76px;resize:vertical}
 .opts button:last-child:nth-child(odd){grid-column:1/-1}
 @media(min-width:520px){.opts button:last-child:nth-child(odd){grid-column:auto}}
 #eCh button{padding:0 10px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two>.fld{min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;box-sizing:border-box;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 .err{color:var(--bad);font-size:13px;font-weight:600}
 .hist{display:grid;gap:8px}
 .hent{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:13px}
@@ -411,7 +417,7 @@ textarea{padding:10px;min-height:76px;resize:vertical}
         </div>
         <div class="list" id="goalBody" style="margin-top:10px"></div>
         <button class="btn ghost more" id="gomore" type="button" data-act="lmore" hidden></button>
-        <p class="note">สัญญาดิวแรกเดือนก่อนหน้าที่ยังค้าง (OD1+@2MOB) · เรียงจากคนที่ต้องเก็บอีกมากที่สุด · เก็บให้ % ค้างของแต่ละคนต่ำกว่า 2.53% ภายในสิ้นเดือนนี้ · iPhone ที่ยึดเครื่องแล้วไม่นับ</p>
+        <p class="note">สัญญาดิวแรกเดือนก่อนหน้าที่ยังค้าง (OD1+@2MOB) · เรียงจากคนที่ต้องเก็บอีกมากที่สุด · เก็บให้ % ค้างของแต่ละคนต่ำกว่า 2.53% ภายในสิ้นเดือนนี้ · iPhone ที่ยึดแล้วยังนับจนกว่าจะส่งเครื่องตัดระบบ (ส่งภายในวันที่ 20)</p>
       </div>
     </section>
 
@@ -534,6 +540,7 @@ const Auth = (() => {
       if (fn === 'getData') return call('getData').then(j => { if (j.meta) { user.displayName = j.meta.user || user.displayName; label = j.meta.amLabel || ''; } return j; });
       if (fn === 'addEntry') return call('addEntry', { entry: a[0] });
       if (fn === 'ackMisses') return call('ackMisses', { items: a[0] });
+      if (fn === 'verifyShip') return call('verifyShip', { contractNo: a[0] });
       return Promise.reject(new Error('ฟังก์ชันนี้ไม่รองรับในออฟฟิศ'));
     },
     user: () => user,
@@ -571,9 +578,10 @@ function dueSince(dueDay, fromISO, toISO){
   }
   return n;
 }
-const STLAB={APPOINTMENT:'นัดชำระ',PROMISE:'รับปากชำระ',POSTPONE:'ขอเลื่อน',REFUSE:'ปฏิเสธชำระ',NOCONTACT:'ติดต่อไม่ได้',PAID:'ชำระแล้ว',RETURN:'คืนเครื่อง (รอยึด)',SEIZE:'ยึดเครื่อง',OTHER:'อื่นๆ',NONE:'ยังไม่ติดตาม',MISS:'ผิดนัด'};
-const STCLS={APPOINTMENT:'blue',PROMISE:'blue',POSTPONE:'w',REFUSE:'b',NOCONTACT:'n',PAID:'g',RETURN:'w',SEIZE:'b',OTHER:'n',NONE:'n',MISS:'solid'};
-const ST_OPTS=['APPOINTMENT','PROMISE','POSTPONE','REFUSE','NOCONTACT','PAID','RETURN','SEIZE','OTHER'];
+const STLAB={APPOINTMENT:'นัดชำระ',PROMISE:'รับปากชำระ',POSTPONE:'ขอเลื่อน',REFUSE:'ปฏิเสธชำระ',NOCONTACT:'ติดต่อไม่ได้',PAID:'ชำระแล้ว',RETURN:'คืนเครื่อง (รอยึด)',SEIZE:'ยึดเครื่อง',SHIP:'ส่งเครื่องแล้ว',OTHER:'อื่นๆ',NONE:'ยังไม่ติดตาม',MISS:'ผิดนัด'};
+const STCLS={APPOINTMENT:'blue',PROMISE:'blue',POSTPONE:'w',REFUSE:'b',NOCONTACT:'n',PAID:'g',RETURN:'w',SEIZE:'b',SHIP:'blue',OTHER:'n',NONE:'n',MISS:'solid'};
+const ST_OPTS=['APPOINTMENT','PROMISE','POSTPONE','REFUSE','NOCONTACT','PAID','RETURN','SEIZE','SHIP','OTHER'];
+const CARRIERS=['Kerry','Flash','J&T','ไปรษณีย์ไทย','อื่นๆ'];
 const STATUS_CHIPS=[['','ทั้งหมด'],['NONE','ยังไม่ติดตาม'],['DONE','ติดตามแล้ว'],['APPT','นัดชำระ'],['MISS','ผิดนัด'],['PAID','ชำระแล้ว'],['UNPAID','ยังไม่ชำระ']];
 const REMAINLAB={'1-3':'1-3 งวด','4-6':'4-6 งวด','7-12':'7-12 งวด','13+':'มากกว่า 12 งวด'};
 const PAGE=40;
@@ -611,9 +619,16 @@ const m2Tone=p=>p>=M2_B?'b':p>=M2_Y?'w':'g';
 const m2Lab=p=>p>=M2_B?'ใบดำ':p>=M2_Y?'ใบเหลือง':'ผ่านเกณฑ์';
 /* จำนวนที่ต้องเก็บเพิ่มให้ % ค้าง ต่ำกว่า 2.53% */
 const m2Need=(od,base)=>base>0?Math.max(0,od-(Math.ceil(base*M2_Y)-1)):0;
-/* ยังนับเป็นค้าง @2MOB: ยังไม่ชำระ (iPhone ที่ยึดเครื่องแล้วไม่นับ · Android ยึดแล้วยังนับ) */
-const m2Open=r=>r.mob2 && r._st!=='PAID' && !(r.device==='Apple' && r._st==='SEIZE');
-function normLog(o){ return {ts:o.ts, by:o.by, status:o.status, channel:o.channel, date:o.apptDate||'', amt:num(o.apptAmt), note:o.note||''}; }
+/* ยังนับเป็นค้าง @2MOB: ยังไม่ชำระ (iPhone ที่ยึดแล้วยังนับจนกว่าจะส่งเครื่องตัดระบบ (ส่งภายในวันที่ 20) · Android ยึดแล้วยังนับ) */
+/* iPhone ยึดแล้ว: ต้องส่งเครื่องภายใน 24 ชม. แนบเลขพัสดุ (SHIP) แล้ว TM/Hub RM ตรวจ — ยังนับค้าง @2MOB จนกว่า TM ตรวจแล้ว */
+const shipAck=r=>r._st==='SHIP'?(ACKS[r._id+'|SHIP']&&String(ACKS[r._id+'|SHIP'].ts)>=String(r._last.ts)?ACKS[r._id+'|SHIP']:null):null;
+const m2Open=r=>r.mob2 && r._st!=='PAID' && !(r.device==='Apple' && r._st==='SHIP' && shipAck(r));
+const szHrs=r=>r._st==='SEIZE'&&r._last?(Date.now()-new Date(r._last.ts).getTime())/36e5:0;
+const m2Sz=r=>m2Open(r) && r.device==='Apple' && (r._st==='SEIZE'||r._st==='SHIP');
+const m2SzTag=r=>{ if(!m2Sz(r)) return '';
+  if(r._st==='SHIP') return '<span class="bk m2s">ส่งเครื่องแล้ว · รอ TM ตรวจ</span>';
+  return szHrs(r)>24?'<span class="bk m2late">ยึดแล้ว · ส่งเครื่องเกิน 24 ชม.</span>':'<span class="bk m2s">ยึดแล้ว · ส่งเครื่องภายใน 24 ชม.</span>'; };
+function normLog(o){ return {ts:o.ts, by:o.by, status:o.status, channel:o.channel, date:o.apptDate||'', amt:num(o.apptAmt), note:o.note||'', trk:String(o.tracking||'')}; }
 function onData(res){
   META=res.meta||{};
   OD_DATA=(res.master||[]).map(m=>({
@@ -825,14 +840,14 @@ function m2Groups(g){
   const inS=x=>(state.am==='ALL'||x.am===state.am)&&(!state.hub||(x.hub||HUB_NONE)===state.hub)&&(!state.team||x.teamCode===state.team)&&(!state.staff||x.staff===state.staff);
   const kOf=x=>g==='hub'?(x.hub||HUB_NONE):g==='staff'?x.staff:x.teamCode;
   const bU=b=>state.dev==='Apple'?b.apple:state.dev==='Android'?b.units-b.apple:b.units;
-  const m=new Map(), get=k=>{ let o=m.get(k); if(!o){ o={k:k,base:0,od:0,paid:0,t:k,s:''}; m.set(k,o);} return o; };
+  const m=new Map(), get=k=>{ let o=m.get(k); if(!o){ o={k:k,base:0,od:0,paid:0,sz:0,t:k,s:''}; m.set(k,o);} return o; };
   MOB2B.filter(b=>inS(b)&&(state.stype==='ALL'||b.typ===state.stype)).forEach(b=>{ const o=get(kOf(b)); o.base+=bU(b); });
   OD_DATA.filter(r=>r.mob2 && (state.dev==='ALL'||r.device===state.dev) && (state.stype==='ALL'||m2Typ(r)===state.stype) && inS({am:r.am,hub:hubKey(r),teamCode:r.teamCode,staff:r.staff})).forEach(r=>{
     const o=get(g==='hub'?hubKey(r):g==='staff'?r.staff:r.teamCode);
     if(g==='team'){ o.t=r.teamCode+' · '+(r.teamName||''); o.s=r.tm?'TM '+r.tm:''; }
     else if(g==='staff'){ o.t=m2Name(r.staff); o.s=(o.t!==r.staff?'ผู้ขาย '+r.staff+' · ':'')+r.teamCode; }
     else { o.t=r.hub?r.hub+' · '+(r.hubName||''):'ไม่ระบุ HUB'; }
-    if(m2Open(r)) o.od++; else if(r._st==='PAID') o.paid++; });
+    if(m2Open(r)){ o.od++; if(m2Sz(r)) o.sz++; } else if(r._st==='PAID') o.paid++; });
   return [...m.values()].filter(o=>o.base>0||o.od>0);
 }
 function renderM2(box){
@@ -840,7 +855,7 @@ function renderM2(box){
   if(!MOB2B.length){ box.hidden=true; return; }
   const g=state.grp==='hub'?'hub':state.grp==='staff'?'staff':'team';
   const all=m2Groups(g);
-  const B=sum(all,o=>o.base), O=sum(all,o=>o.od), P=sum(all,o=>o.paid), p=B?O/B:0, need=m2Need(O,B);
+  const B=sum(all,o=>o.base), O=sum(all,o=>o.od), P=sum(all,o=>o.paid), Z=sum(all,o=>o.sz), p=B?O/B:0, need=m2Need(O,B);
   const pct=x=>(x*100).toFixed(2)+'%';
   const list=all.filter(o=>o.od>0).map(o=>(o.p=o.base?o.od/o.base:1,o.need=o.base?m2Need(o.od,o.base):o.od,o)).sort((a,b)=>(b.need-a.need)||(b.p-a.p));
   const pass=all.filter(o=>o.base>0&&o.od/o.base<M2_Y).length, nb=all.filter(o=>o.base>0).length;
@@ -853,9 +868,10 @@ function renderM2(box){
     <div class="m2sum"><div><small>ค้าง / สัญญาดิวแรก${state.dev!=='ALL'?' ('+esc(state.dev)+')':''}</small><div class="big m2c-${m2Tone(p)}">${pct(p)}</div><small>ค้าง ${O.toLocaleString()} จาก ${B.toLocaleString()} สัญญา · ชำระแล้ว ${P.toLocaleString()}</small></div>
       <div style="text-align:right"><span class="pill ${({g:'g',w:'w',b:'blk'})[m2Tone(p)]}">${m2Lab(p)}</span><small style="margin-top:6px">${need?'ต้องเก็บอีก <b style="color:var(--bad)">'+need.toLocaleString()+'</b> ราย ให้ต่ำกว่า 2.53%':'ต่ำกว่า 2.53% แล้ว'}</small></div></div>
     <div class="m2bar"><i class="m2bg-${m2Tone(p)}" style="width:${w}%"></i><span class="ln" style="left:${M2_Y/0.12*100}%"></span><span class="ln" style="left:${M2_B/0.12*100}%"></span></div>
-    <small style="color:var(--muted);font-size:12px">เส้น = 2.53% (ใบเหลือง) · 10% (ใบดำ) · ผ่านเกณฑ์ ${pass}/${nb} ${gl} · iPhone ที่ยึดเครื่องแล้วไม่นับ</small>
+    <small style="color:var(--muted);font-size:12px">เส้น = 2.53% (ใบเหลือง) · 10% (ใบดำ) · ผ่านเกณฑ์ ${pass}/${nb} ${gl} · iPhone ที่ยึดแล้วยังนับจนกว่าจะส่งเครื่อง + TM ตรวจเลขพัสดุ</small>
+    ${Z?`<div class="m2sz">iPhone ยึดแล้ว ยังไม่ปิด <b>${Z.toLocaleString()}</b> ราย · ต้องส่งเครื่องภายใน 24 ชม. แนบเลขพัสดุ แล้วให้ TM ตรวจ จึงไม่นับเป็นค้าง</div>`:''}
     ${list.length?`<div class="d" style="margin-top:10px;font-size:12.5px;color:var(--muted)">ราย${gl}ที่ยังค้าง · เรียงตามจำนวนที่ต้องเก็บ · แตะเพื่อดูรายชื่อ</div>`:''}
-    ${shown.map(o=>`<button class="srow" type="button" data-act="m2go" data-g="${g}" data-k="${encodeURIComponent(o.k)}"><span><b>${esc(o.t)}</b><small>${o.s?esc(o.s)+' · ':''}ค้าง ${o.od} จาก ${o.base||'?'}${o.base?'':' (ไม่พบตัวหารใน MACRO)'}${o.need?' · ต้องเก็บอีก '+o.need:''}</small></span><span class="big m2c-${o.base?m2Tone(o.p):'b'}" style="font-size:17px;font-weight:800;white-space:nowrap">${o.base?pct(o.p):'-'}</span></button>`).join('')}
+    ${shown.map(o=>`<button class="srow" type="button" data-act="m2go" data-g="${g}" data-k="${encodeURIComponent(o.k)}"><span><b>${esc(o.t)}</b><small>${o.s?esc(o.s)+' · ':''}ค้าง ${o.od} จาก ${o.base||'?'}${o.base?'':' (ไม่พบตัวหารใน MACRO)'}${o.need?' · ต้องเก็บอีก '+o.need:''}${o.sz?' · ยึดแล้วรอปิด '+o.sz:''}</small></span><span class="big m2c-${o.base?m2Tone(o.p):'b'}" style="font-size:17px;font-weight:800;white-space:nowrap">${o.base?pct(o.p):'-'}</span></button>`).join('')}
     ${list.length>6?`<button class="btn ghost sm more" type="button" data-act="m2exp">${state.m2exp?'แสดงน้อยลง':'ดูทั้งหมด ('+list.length+')'}</button>`:''}
   </div>`;
 }
@@ -876,7 +892,7 @@ function group(rows,g){
 }
 
 /* ===== รายการติดตาม ===== */
-const PRIO={MISS:0,NONE:1,APPOINTMENT:2,PROMISE:2,POSTPONE:2,REFUSE:2,NOCONTACT:2,OTHER:2,RETURN:3,SEIZE:3,PAID:4};
+const PRIO={MISS:0,NONE:1,APPOINTMENT:2,PROMISE:2,POSTPONE:2,REFUSE:2,NOCONTACT:2,OTHER:2,RETURN:3,SEIZE:3,SHIP:3,PAID:4};
 /* เวลาที่บันทึกผลการติดต่อครั้งล่าสุด (ts เก็บเป็นเวลาสากล แสดงเป็นเวลาเครื่อง) เช่น "19 พ.ย. 14:05 น." */
 function contactTs(ts){ const d=new Date(ts); if(isNaN(d)) return '';
   const p=n=>String(n).padStart(2,'0');
@@ -894,7 +910,7 @@ function acctCard(r,miss){
   return `<article class="acct" data-act="open" data-id="${esc(r._id)}">
     <div class="a-top"><div class="a-who"><b>${esc(r.customer||'(ไม่มีชื่อ)')}</b><div class="a-sub">${esc(r.contractNo)}${tel}</div></div>
       <div class="a-amt"><small>ยอดค้าง</small><b>฿${baht(r._oa)}</b>${r.lateFee>0?`<span>ค่าปรับ ฿${baht(r.lateFee)}</span><em>(ถ้าเกินวันที่ 6)</em>`:''}</div></div>
-    <div class="a-tags">${r.mob2?'<span class="bk m2">⚑ @2MOB ต้องเก็บรอบนี้</span>':''}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}<span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span><span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุเครื่อง')}</span><span>${esc(r.teamCode)} · ${esc(r.staff)}</span>${r._add>0?`<span>ครบดิวเพิ่ม +${r._add} งวด</span>`:''}</div>
+    <div class="a-tags">${r.mob2?'<span class="bk m2">⚑ @2MOB ต้องเก็บรอบนี้</span>':''}${m2SzTag(r)}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}<span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span><span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุเครื่อง')}</span><span>${esc(r.teamCode)} · ${esc(r.staff)}</span>${r._add>0?`<span>ครบดิวเพิ่ม +${r._add} งวด</span>`:''}</div>
     <div class="a-foot"><div class="a-st"><span class="pill ${STCLS[st]||'n'}">${esc(STLAB[st]||st)}</span>${info?`<span>${esc(info)}</span>`:''}${late}${a?`<span>รับทราบโดย ${esc(a.by)}</span>`:''}${e&&e.ts?`<span>ติดต่อล่าสุด ${esc(contactTs(e.ts))}</span>`:''}<span>ชำระล่าสุด ${esc(thDate(r.lastPay))}</span></div>${act}</div></article>`;
 }
 /* จอคอม: แสดงรายการเป็นตาราง (อ่านไล่ได้เร็วกว่าการ์ด) */
@@ -905,7 +921,7 @@ function acctTable(rows){
     const info=e&&(activeAppt(r)||st==='MISS'||st==='POSTPONE')&&e.date?'นัด '+thDate(e.date)+(e.amt?' · ฿'+baht(e.amt):''):'';
     return `<tr class="${r.mob2?'m2row':''}" data-act="open" data-id="${esc(r._id)}">
       <td class="c"><b>${esc(r.customer||'(ไม่มีชื่อ)')}</b><small>${esc(r.contractNo)}${r.mobile?` · <a href="tel:${esc(r.mobile)}" data-act="tel">${esc(phoneFmt(r.mobile))}</a>`:''}</small></td>
-      <td><div class="tg">${r.mob2?'<span class="bk m2">⚑ @2MOB</span>':''}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}<span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุ')}</span><span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span>${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}</div></td>
+      <td><div class="tg">${r.mob2?'<span class="bk m2">⚑ @2MOB</span>':''}${m2SzTag(r)}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}<span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุ')}</span><span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span>${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}</div></td>
       <td class="nw">${esc(r.teamCode)}<small>${esc(r.staff)}</small></td>
       <td class="r"><b>฿${baht(r._oa)}</b><small>${r.lateFee>0?'ค่าปรับ ฿'+baht(r.lateFee):''}${r._add>0?(r.lateFee>0?' · ':'')+'+'+r._add+' งวด':''}</small></td>
       <td><span class="pill ${STCLS[st]||'n'}">${esc(STLAB[st]||st)}</span>${info?`<small>${esc(info)}</small>`:''}</td>
@@ -1070,12 +1086,17 @@ function openModal(id){
   if(r.mob2) info.push(['เกณฑ์ OD1+@2MOB','ดิวแรก '+thMonth(MOB2_YM)+' · วัดสิ้นเดือนนี้ ต้องเก็บรอบนี้']);
   if(r.model) info.push(['สินค้า',r.model]);
   let ackHtml='';
+  if(r._st==='SHIP'){ const a=shipAck(r), e=r._last;
+    ackHtml=`<div class="info" style="margin-top:0"><div style="grid-column:1/-1"><span>ส่งเครื่องที่ยึด · ${esc(e.channel||'')} เลขพัสดุ</span><b>${esc(e.trk||'-')}</b></div><div style="grid-column:1/-1"><span>TM / Hub RM ตรวจ</span><b>${a?'✓ ตรวจแล้ว โดย '+esc(a.by)+' · '+esc(new Date(a.ts).toLocaleString('th-TH')):(META.canAck?`<button class="btn go sm" type="button" data-act="vship" data-id="${esc(r._id)}">ตรวจเลขพัสดุแล้ว ยืนยัน</button>`:'รอ TM ตรวจ')}</b></div></div>`; }
+  else if(r._st==='SEIZE' && r.device==='Apple'){ const h=szHrs(r);
+    ackHtml=`<div class="info" style="margin-top:0"><div style="grid-column:1/-1"><span>ยึดเครื่องแล้ว ${Math.floor(h)} ชม.</span><b style="color:${h>24?'var(--bad)':'var(--warn)'}">${h>24?'เกิน 24 ชม. ส่งเครื่องด่วน':'ต้องส่งเครื่องภายใน 24 ชม.'} · บันทึก "ส่งเครื่องแล้ว" พร้อมเลขพัสดุ</b></div></div>`; }
   if(r._st==='MISS'){ const a=ackOf(r);
     ackHtml=`<div class="info" style="margin-top:0"><div style="grid-column:1/-1"><span>การรับทราบ (TM / Hub RM)</span><b>${a?'✓ รับทราบแล้ว โดย '+esc(a.by)+' · '+esc(new Date(a.ts).toLocaleString('th-TH')):'ยังไม่รับทราบ'}</b></div></div>`; }
   $('#eBody').innerHTML=`<div class="e-l"><div class="info">${info.map(x=>`<div><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('')}</div>${ackHtml}</div>
    <div class="e-r"><div class="fld"><span class="lab">สถานะการติดต่อ</span><div class="opts" id="eSt">${ST_OPTS.map(s=>`<button type="button" data-act="ef" data-k="st" data-v="${s}" aria-pressed="${s===EF.st}">${STLAB[s]}</button>`).join('')}</div></div>
    <div class="fld"><span class="lab">ช่องทาง</span><div class="seg" id="eCh">${['โทรศัพท์','ลงพื้นที่','LINE','SMS','อื่นๆ'].map(c=>`<button type="button" data-act="ef" data-k="ch" data-v="${c}" aria-pressed="${c===EF.ch}">${c}</button>`).join('')}</div></div>
    <div class="two" id="eDt"><div class="fld"><label for="eDate">วันที่นัดชำระ</label><input type="date" id="eDate" min="${today()}"></div><div class="fld"><label for="eAmt">ยอดที่นัด (บาท)</label><input type="number" id="eAmt" min="0" step="1" inputmode="numeric" value="${Math.round(r._oa)}"></div></div>
+   <div class="two" id="eShip" hidden><div class="fld"><label for="eCar">บริษัทขนส่ง</label><select id="eCar">${CARRIERS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div class="fld"><label for="eTrk">เลขพัสดุ (Tracking)</label><input type="text" id="eTrk" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="เช่น KEX123456789"></div></div>
    <div class="err" id="eErr" hidden></div>
    <div class="fld"><label for="eNote">ผลการติดตาม / หมายเหตุ</label><textarea id="eNote" placeholder="รายละเอียดเพิ่มเติม"></textarea></div></div>
    <div class="fld e-l"><span class="lab">ประวัติการติดตาม</span><div class="hist" id="mHist"></div></div>`;
@@ -1083,6 +1104,7 @@ function openModal(id){
 }
 function syncEF(){
   $('#eDt').hidden=!needsDate(EF.st);
+  $('#eShip').hidden=EF.st!=='SHIP'; $('#eCh').closest('.fld').hidden=EF.st==='SHIP';
   $$('#eSt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===EF.st));
   $$('#eCh button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===EF.ch));
 }
@@ -1090,13 +1112,14 @@ function renderHist(id){ const a=logsAll(id);   // แสดงประวั�
   const box=$('#mHist'); if(!box) return;
   box.innerHTML=a.length? a.slice().reverse().map(e=>{
     const old=!inCycle(e);
-    return `<div class="hentry${old?' old':''}"><span class="pill ${STCLS[e.status]||'n'}">${esc(STLAB[e.status]||e.status)}</span>${old?' <span class="pill n">รอบก่อน</span>':''}${e.channel?' · '+esc(e.channel):''}${e.date?' · นัด '+esc(thDate(e.date)):''}${e.amt?' · ฿'+baht(e.amt):''}${e.note?'<div>'+esc(e.note)+'</div>':''}<div class="meta">โดย ${esc(e.by||'-')} · ${esc(new Date(e.ts).toLocaleString('th-TH'))}</div></div>`; }).join('')
+    return `<div class="hentry${old?' old':''}"><span class="pill ${STCLS[e.status]||'n'}">${esc(STLAB[e.status]||e.status)}</span>${old?' <span class="pill n">รอบก่อน</span>':''}${e.channel?' · '+esc(e.channel):''}${e.date?' · นัด '+esc(thDate(e.date)):''}${e.amt?' · ฿'+baht(e.amt):''}${e.trk?' · พัสดุ '+esc(e.trk):''}${e.note?'<div>'+esc(e.note)+'</div>':''}<div class="meta">โดย ${esc(e.by||'-')} · ${esc(new Date(e.ts).toLocaleString('th-TH'))}</div></div>`; }).join('')
     : '<div class="note" style="margin:0">ยังไม่มีประวัติการติดตาม</div>'; }
 $('#mSave').onclick=()=>{ if(!curId) return;
   const date=$('#eDate')?$('#eDate').value:'';
   if(EF.st==='APPOINTMENT' && !date){ const e=$('#eErr'); e.hidden=false; e.textContent='เลือกวันที่นัดชำระก่อนบันทึก'; $('#eDate').focus(); return; }
-  const need=needsDate(EF.st);
-  const entry={contractNo:curId,status:EF.st,channel:EF.ch,apptDate:need?date:'',apptAmt:need?(parseFloat($('#eAmt').value)||0):0,note:$('#eNote').value.trim()};
+  const need=needsDate(EF.st), ship=EF.st==='SHIP', trk=ship?$('#eTrk').value.trim():'';
+  if(ship && !trk){ const e=$('#eErr'); e.hidden=false; e.textContent='ใส่เลขพัสดุ (Tracking) ก่อนบันทึก'; $('#eTrk').focus(); return; }
+  const entry={contractNo:curId,status:EF.st,channel:ship?$('#eCar').value:EF.ch,apptDate:need?date:'',apptAmt:need?(parseFloat($('#eAmt').value)||0):0,note:$('#eNote').value.trim(),tracking:trk};
   const btn=$('#mSave'); btn.disabled=true; btn.textContent='กำลังบันทึก…';
   const id=curId;
   Auth.api('addEntry',entry).then(saved=>{
@@ -1250,6 +1273,9 @@ document.addEventListener('click',e=>{
     case 'seg': { const k=el.dataset.k; state[k]=v; if(k==='am'||k==='bu'||k==='stype'||k==='dev'||k==='cyc') keepScope(); state.limit=PAGE; render(); break; }
     case 'grp': state.grp=v; state.gexp=false; state.m2exp=false; render(); break;
     case 'm2exp': state.m2exp=!state.m2exp; render(); break;
+    case 'vship': { const id=el.dataset.id; el.disabled=true; el.textContent='กำลังบันทึก…';
+      Auth.api('verifyShip',id).then(a=>{ ACKS[a.contractNo+'|SHIP']=a; closeOv(); render(); toast('ยืนยันการส่งเครื่องแล้ว ✓'); })
+        .catch(e=>{ el.disabled=false; el.textContent='ตรวจเลขพัสดุแล้ว ยืนยัน'; toast('บันทึกไม่สำเร็จ: '+e.message,true); }); break; }
     case 'gview': state.gview=el.dataset.v; state.limit=PAGE; render(); break;
     case 'm2go': { const k=decodeURIComponent(el.dataset.k||''), g=el.dataset.g;
       if(g==='hub'){ state.hub=k; state.team=''; state.staff=''; } else if(g==='team'){ state.team=k; state.staff=''; } else { state.staff=k; }
