@@ -1786,10 +1786,10 @@ function deepLink() {
     if (me.state === 'UNREGISTERED') viewRegister(me.lineName);
     else if (me.state === 'PENDING') viewPending();
     else if (me.state === 'MOVE_PENDING') viewPending('move');
-    else if (me.state === 'APPROVED') {   // ลิงก์ตรง ?go=... (เมนู LINE) ไปหน้านั้นเลย · ไม่มี: คอม = แผนที่ · มือถือ = หน้าแรก
+    else if (me.state === 'APPROVED') {   // ลิงก์ตรง ?go=... (เมนู LINE) ไปหน้านั้นเลย · ไม่มี: เปิดหน้าแรกทั้งคอมและมือถือ (คุณปุ้ยสั่ง 17 ธ.ค. 2569)
       const dl = deepLink(); viewLobby(me, profile);
       if (dl) try { history.replaceState(null, '', location.pathname); } catch (e) {}   // ใช้ลิงก์ตรงครั้งเดียว: กดรีเฟรช/เปิดซ้ำ กลับหน้าปกติ
-      if (dl) { if (dl !== 'home') go(dl); } else if (innerWidth >= 700) go('map');
+      if (dl && dl !== 'home') go(dl);
       loadAlerts();   // เด้งเตือนเรื่องรายงานเหตุการณ์ (ห้อง HR)
     }
     else if (me.state === 'SUSPENDED' || me.state === 'BLOCKED') viewMsg('บัญชีถูกระงับ', 'กรุณาติดต่อผู้ดูแลระบบ');
