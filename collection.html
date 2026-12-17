@@ -227,6 +227,8 @@ textarea{padding:10px;min-height:76px;resize:vertical}
 .bk.m2{background:var(--bad);color:#fff}
 .bk.m2s{background:var(--warn-f);color:#fff}
 .bk.m2late{background:#7a0f0f;color:#fff}
+.phbtn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:44px;cursor:pointer}
+.phprev{display:block;max-width:100%;max-height:320px;margin-top:8px;border-radius:10px;border:1px solid var(--line)}
 .bk.dv-a{background:var(--blue-bg);color:var(--blue)}.bk.dv-d{background:var(--good-bg);color:var(--good)}
 .empty{text-align:center;color:var(--muted);padding:32px 12px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:12px;justify-items:center}
 .note{font-size:12.5px;color:var(--muted);margin:10px 2px 0}
@@ -541,6 +543,7 @@ const Auth = (() => {
       if (fn === 'addEntry') return call('addEntry', { entry: a[0] });
       if (fn === 'ackMisses') return call('ackMisses', { items: a[0] });
       if (fn === 'verifyShip') return call('verifyShip', { contractNo: a[0] });
+      if (fn === 'getShipPhoto') return call('getShipPhoto', { contractNo: a[0], photoId: a[1] });
       return Promise.reject(new Error('ฟังก์ชันนี้ไม่รองรับในออฟฟิศ'));
     },
     user: () => user,
@@ -628,7 +631,7 @@ const m2Sz=r=>m2Open(r) && r.device==='Apple' && (r._st==='SEIZE'||r._st==='SHIP
 const m2SzTag=r=>{ if(!m2Sz(r)) return '';
   if(r._st==='SHIP') return '<span class="bk m2s">ส่งเครื่องแล้ว · รอ TM ตรวจ</span>';
   return szHrs(r)>24?'<span class="bk m2late">ยึดแล้ว · ส่งเครื่องเกิน 24 ชม.</span>':'<span class="bk m2s">ยึดแล้ว · ส่งเครื่องภายใน 24 ชม.</span>'; };
-function normLog(o){ return {ts:o.ts, by:o.by, status:o.status, channel:o.channel, date:o.apptDate||'', amt:num(o.apptAmt), note:o.note||'', trk:String(o.tracking||'')}; }
+function normLog(o){ return {ts:o.ts, by:o.by, status:o.status, channel:o.channel, date:o.apptDate||'', amt:num(o.apptAmt), note:o.note||'', trk:String(o.tracking||''), ph:String(o.photo||'')}; }
 function onData(res){
   META=res.meta||{};
   OD_DATA=(res.master||[]).map(m=>({
@@ -1087,7 +1090,7 @@ function openModal(id){
   if(r.model) info.push(['สินค้า',r.model]);
   let ackHtml='';
   if(r._st==='SHIP'){ const a=shipAck(r), e=r._last;
-    ackHtml=`<div class="info" style="margin-top:0"><div style="grid-column:1/-1"><span>ส่งเครื่องที่ยึด · ${esc(e.channel||'')} เลขพัสดุ</span><b>${esc(e.trk||'-')}</b></div><div style="grid-column:1/-1"><span>TM / Hub RM ตรวจ</span><b>${a?'✓ ตรวจแล้ว โดย '+esc(a.by)+' · '+esc(new Date(a.ts).toLocaleString('th-TH')):(META.canAck?`<button class="btn go sm" type="button" data-act="vship" data-id="${esc(r._id)}">ตรวจเลขพัสดุแล้ว ยืนยัน</button>`:'รอ TM ตรวจ')}</b></div></div>`; }
+    ackHtml=`<div class="info" style="margin-top:0"><div style="grid-column:1/-1"><span>ส่งเครื่องที่ยึด · ${esc(e.channel||'')} เลขพัสดุ</span><b>${esc(e.trk||'-')}</b>${e.ph?`<div id="shipPh"><button class="btn ghost sm" type="button" data-act="vphoto" data-id="${esc(r._id)}" data-p="${esc(e.ph)}" style="margin-top:6px">📷 ดูรูปใบพัสดุ</button></div>`:''}</div><div style="grid-column:1/-1"><span>TM / Hub RM ตรวจ</span><b>${a?'✓ ตรวจแล้ว โดย '+esc(a.by)+' · '+esc(new Date(a.ts).toLocaleString('th-TH')):(META.canAck?`<button class="btn go sm" type="button" data-act="vship" data-id="${esc(r._id)}">ตรวจเลขพัสดุแล้ว ยืนยัน</button>`:'รอ TM ตรวจ')}</b></div></div>`; }
   else if(r._st==='SEIZE' && r.device==='Apple'){ const h=szHrs(r);
     ackHtml=`<div class="info" style="margin-top:0"><div style="grid-column:1/-1"><span>ยึดเครื่องแล้ว ${Math.floor(h)} ชม.</span><b style="color:${h>24?'var(--bad)':'var(--warn)'}">${h>24?'เกิน 24 ชม. ส่งเครื่องด่วน':'ต้องส่งเครื่องภายใน 24 ชม.'} · บันทึก "ส่งเครื่องแล้ว" พร้อมเลขพัสดุ</b></div></div>`; }
   if(r._st==='MISS'){ const a=ackOf(r);
@@ -1096,7 +1099,8 @@ function openModal(id){
    <div class="e-r"><div class="fld"><span class="lab">สถานะการติดต่อ</span><div class="opts" id="eSt">${ST_OPTS.map(s=>`<button type="button" data-act="ef" data-k="st" data-v="${s}" aria-pressed="${s===EF.st}">${STLAB[s]}</button>`).join('')}</div></div>
    <div class="fld"><span class="lab">ช่องทาง</span><div class="seg" id="eCh">${['โทรศัพท์','ลงพื้นที่','LINE','SMS','อื่นๆ'].map(c=>`<button type="button" data-act="ef" data-k="ch" data-v="${c}" aria-pressed="${c===EF.ch}">${c}</button>`).join('')}</div></div>
    <div class="two" id="eDt"><div class="fld"><label for="eDate">วันที่นัดชำระ</label><input type="date" id="eDate" min="${today()}"></div><div class="fld"><label for="eAmt">ยอดที่นัด (บาท)</label><input type="number" id="eAmt" min="0" step="1" inputmode="numeric" value="${Math.round(r._oa)}"></div></div>
-   <div class="two" id="eShip" hidden><div class="fld"><label for="eCar">บริษัทขนส่ง</label><select id="eCar">${CARRIERS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div class="fld"><label for="eTrk">เลขพัสดุ (Tracking)</label><input type="text" id="eTrk" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="เช่น KEX123456789"></div></div>
+   <div class="two" id="eShip" hidden><div class="fld"><label for="eCar">บริษัทขนส่ง</label><select id="eCar">${CARRIERS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div class="fld"><label for="eTrk">เลขพัสดุ (Tracking)</label><input type="text" id="eTrk" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="เช่น KEX123456789"></div>
+   <div class="fld" style="grid-column:1/-1"><span class="lab">รูปใบพัสดุ (บังคับ)</span><label class="btn ghost sm phbtn" for="ePh">📷 ถ่าย / เลือกรูปใบพัสดุ</label><input type="file" id="ePh" accept="image/*" hidden><img id="ePhPrev" class="phprev" alt="" hidden></div></div>
    <div class="err" id="eErr" hidden></div>
    <div class="fld"><label for="eNote">ผลการติดตาม / หมายเหตุ</label><textarea id="eNote" placeholder="รายละเอียดเพิ่มเติม"></textarea></div></div>
    <div class="fld e-l"><span class="lab">ประวัติการติดตาม</span><div class="hist" id="mHist"></div></div>`;
@@ -1114,12 +1118,22 @@ function renderHist(id){ const a=logsAll(id);   // แสดงประวั�
     const old=!inCycle(e);
     return `<div class="hentry${old?' old':''}"><span class="pill ${STCLS[e.status]||'n'}">${esc(STLAB[e.status]||e.status)}</span>${old?' <span class="pill n">รอบก่อน</span>':''}${e.channel?' · '+esc(e.channel):''}${e.date?' · นัด '+esc(thDate(e.date)):''}${e.amt?' · ฿'+baht(e.amt):''}${e.trk?' · พัสดุ '+esc(e.trk):''}${e.note?'<div>'+esc(e.note)+'</div>':''}<div class="meta">โดย ${esc(e.by||'-')} · ${esc(new Date(e.ts).toLocaleString('th-TH'))}</div></div>`; }).join('')
     : '<div class="note" style="margin:0">ยังไม่มีประวัติการติดตาม</div>'; }
+/* รูปใบพัสดุ: ย่อในเครื่องก่อนส่ง (ด้านยาวไม่เกิน 1280px · JPEG) */
+function shrinkImg(file){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{ const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    URL.revokeObjectURL(u); let q=.7, d=c.toDataURL('image/jpeg',q); while(d.length>500000&&q>.35){ q-=.1; d=c.toDataURL('image/jpeg',q); } res(d); };
+  im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('เปิดรูปไม่ได้ ลองถ่ายใหม่')); }; im.src=u; }); }
+document.addEventListener('change',ev=>{ if(ev.target.id!=='ePh'||!ev.target.files[0]) return;
+  const p=$('#ePhPrev'); shrinkImg(ev.target.files[0]).then(d=>{ EF.photo=d; p.src=d; p.hidden=false; $('#eErr').hidden=true; })
+    .catch(e=>toast(e.message,true)); ev.target.value=''; });
 $('#mSave').onclick=()=>{ if(!curId) return;
   const date=$('#eDate')?$('#eDate').value:'';
   if(EF.st==='APPOINTMENT' && !date){ const e=$('#eErr'); e.hidden=false; e.textContent='เลือกวันที่นัดชำระก่อนบันทึก'; $('#eDate').focus(); return; }
   const need=needsDate(EF.st), ship=EF.st==='SHIP', trk=ship?$('#eTrk').value.trim():'';
   if(ship && !trk){ const e=$('#eErr'); e.hidden=false; e.textContent='ใส่เลขพัสดุ (Tracking) ก่อนบันทึก'; $('#eTrk').focus(); return; }
-  const entry={contractNo:curId,status:EF.st,channel:ship?$('#eCar').value:EF.ch,apptDate:need?date:'',apptAmt:need?(parseFloat($('#eAmt').value)||0):0,note:$('#eNote').value.trim(),tracking:trk};
+  if(ship && !EF.photo){ const e=$('#eErr'); e.hidden=false; e.textContent='แนบรูปใบพัสดุก่อนบันทึก'; return; }
+  const entry={contractNo:curId,status:EF.st,channel:ship?$('#eCar').value:EF.ch,apptDate:need?date:'',apptAmt:need?(parseFloat($('#eAmt').value)||0):0,note:$('#eNote').value.trim(),tracking:trk,photo:ship?EF.photo:''};
   const btn=$('#mSave'); btn.disabled=true; btn.textContent='กำลังบันทึก…';
   const id=curId;
   Auth.api('addEntry',entry).then(saved=>{
@@ -1273,6 +1287,9 @@ document.addEventListener('click',e=>{
     case 'seg': { const k=el.dataset.k; state[k]=v; if(k==='am'||k==='bu'||k==='stype'||k==='dev'||k==='cyc') keepScope(); state.limit=PAGE; render(); break; }
     case 'grp': state.grp=v; state.gexp=false; state.m2exp=false; render(); break;
     case 'm2exp': state.m2exp=!state.m2exp; render(); break;
+    case 'vphoto': { const box=$('#shipPh'); el.disabled=true; el.textContent='กำลังโหลดรูป…';
+      Auth.api('getShipPhoto',el.dataset.id,el.dataset.p).then(o=>{ box.innerHTML=`<img class="phprev" src="${esc(o.photo)}" alt="รูปใบพัสดุ">`; })
+        .catch(e=>{ el.disabled=false; el.textContent='📷 ดูรูปใบพัสดุ'; toast('โหลดรูปไม่สำเร็จ: '+e.message,true); }); break; }
     case 'vship': { const id=el.dataset.id; el.disabled=true; el.textContent='กำลังบันทึก…';
       Auth.api('verifyShip',id).then(a=>{ ACKS[a.contractNo+'|SHIP']=a; closeOv(); render(); toast('ยืนยันการส่งเครื่องแล้ว ✓'); })
         .catch(e=>{ el.disabled=false; el.textContent='ตรวจเลขพัสดุแล้ว ยืนยัน'; toast('บันทึกไม่สำเร็จ: '+e.message,true); }); break; }
