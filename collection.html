@@ -184,6 +184,7 @@ textarea{padding:10px;min-height:76px;resize:vertical}
 .m2c-g{color:var(--good)}.m2c-w{color:var(--warn)}.m2c-b{color:var(--ink)}
 .m2bg-g{background:var(--good-f)}.m2bg-w{background:var(--warn-f)}.m2bg-b{background:#1f2430}
 .pill.blk{background:#1f2430;color:#fff}
+@media(min-width:1100px){.m2box{max-height:min(78vh,900px);overflow-y:auto;overscroll-behavior:contain}}
 .ghd{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;padding:10px 2px 2px;border-bottom:1px solid var(--line)}
 .ghd small{color:var(--bad);font-weight:600;font-size:12.5px}
 .spot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
@@ -394,6 +395,11 @@ textarea{padding:10px;min-height:76px;resize:vertical}
     </section>
 
     <section id="tab-goal" hidden>
+      <div class="tabs2" role="group" aria-label="ดู % ตาม" style="margin-top:12px">
+        <button type="button" data-act="grp" data-v="hub" aria-pressed="false">ราย HUB</button>
+        <button type="button" data-act="grp" data-v="team" aria-pressed="true">รายทีม</button>
+        <button type="button" data-act="grp" data-v="staff" aria-pressed="false">รายพนักงาน</button>
+      </div>
       <div class="sec" id="m2Sec2" hidden></div>
       <div class="sec">
         <div class="toolbar">
@@ -612,7 +618,7 @@ function onData(res){
   META=res.meta||{};
   OD_DATA=(res.master||[]).map(m=>({
     am:String(m.am||''), bu:m.bu, region:m.region, teamCode:m.teamCode, teamName:m.teamName, tm:m.tm,
-    staffCode:String(m.staffCode||''), staff:String(m.staff||'').trim(), nick:m.nick||'', pos:m.pos||'',
+    staffCode:String(m.staffCode||''), staff:String(m.staff||'').replace(/\s+/g,' ').trim(), nick:m.nick||'', pos:m.pos||'',
     contractNo:String(m.contractNo), customer:String(m.customer||'').trim(), mobile:String(m.mobile||''),
     dueMonth:String(m.dueMonth||''), dueDay:String(m.dueDay||'').trim(), lastDue:m.lastDue||'', term:num(m.term), installment:num(m.installment),
     remainTerm:num(m.remainTerm), remainValue:num(m.remainValue), payStatus:m.payStatus, bucket:m.bucket, bucketLM:m.bucketLM||'',
@@ -627,7 +633,7 @@ function onData(res){
   const _td = today();
   CYCLE_START = cycleStartOf(_rd);
   MOB2_YM = prevYm(_rd);
-  MOB2B=(res.mob2Base||[]).filter(b=>ymOf(b.firstDue)===MOB2_YM).map(b=>({staff:String(b.staff||'').trim(),teamCode:String(b.teamCode||'').trim(),am:String(b.am||'').trim(),hub:String(b.hub||'').trim(),units:num(b.units),apple:num(b.apple),pos:String(b.pos||'').trim(),dealer:String(b.dealer||'').trim()}));
+  MOB2B=(res.mob2Base||[]).filter(b=>ymOf(b.firstDue)===MOB2_YM).map(b=>({staff:String(b.staff||'').replace(/\s+/g,' ').trim(),teamCode:String(b.teamCode||'').trim(),am:String(b.am||'').trim(),hub:String(b.hub||'').trim(),units:num(b.units),apple:num(b.apple),pos:String(b.pos||'').trim(),dealer:String(b.dealer||'').trim()}));
   M2WHO=new Map(); MOB2B.forEach(b=>{ b.typ=/dealer/i.test(b.pos)?'Dealer':'Staff'; if(!M2WHO.has(b.staff)||b.dealer) M2WHO.set(b.staff,{typ:b.typ,dealer:b.dealer}); });
   EXTRA = 0;
   OD_DATA.forEach(r=>{
@@ -843,7 +849,7 @@ function renderM2(box){
   const w=Math.min(100,p/0.12*100);
   box.hidden=false;
   box.innerHTML=`<h2 class="cardh" style="margin:0">เกณฑ์ OD1+@2MOB <span class="pill n">ดิวแรก ${esc(thMonth(MOB2_YM))} · วัดสิ้นเดือนนี้</span></h2>
-  <div class="spot" style="margin-top:10px">
+  <div class="spot m2box" style="margin-top:10px">
     <div class="m2sum"><div><small>ค้าง / สัญญาดิวแรก${state.dev!=='ALL'?' ('+esc(state.dev)+')':''}</small><div class="big m2c-${m2Tone(p)}">${pct(p)}</div><small>ค้าง ${O.toLocaleString()} จาก ${B.toLocaleString()} สัญญา · ชำระแล้ว ${P.toLocaleString()}</small></div>
       <div style="text-align:right"><span class="pill ${({g:'g',w:'w',b:'blk'})[m2Tone(p)]}">${m2Lab(p)}</span><small style="margin-top:6px">${need?'ต้องเก็บอีก <b style="color:var(--bad)">'+need.toLocaleString()+'</b> ราย ให้ต่ำกว่า 2.53%':'ต่ำกว่า 2.53% แล้ว'}</small></div></div>
     <div class="m2bar"><i class="m2bg-${m2Tone(p)}" style="width:${w}%"></i><span class="ln" style="left:${M2_Y/0.12*100}%"></span><span class="ln" style="left:${M2_B/0.12*100}%"></span></div>
