@@ -353,6 +353,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 #lscard .mr{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:3px 0}#lscard .mn{width:46px}#lscard .mt{flex:1;height:14px;background:#EDF0F5;position:relative}#lscard .mt i{display:block;height:100%}#lscard .mt u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#121B2E}#lscard .mr b{width:50px;text-align:right}#lscard .mr small{width:62px;text-align:right;font-size:12px;color:#5A6478}
 #lscard table{width:100%;border-collapse:collapse;font-size:13.5px}#lscard th{font-size:11.5px;color:#5A6478;font-weight:600;text-align:right;padding:2px 0 4px}#lscard td{text-align:right;font-weight:700;padding:5px 0;border-top:1px solid #EAEDF3}#lscard th:first-child,#lscard td:first-child{text-align:left}#lscard td:first-child{font-weight:500}
 #lscard .pr{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:5px 0;border-top:1px solid #EAEDF3}#lscard .nm{flex:1;line-height:1.3}#lscard .nm small{display:block;font-size:11.5px;color:#5A6478}#lscard .pc{font-size:12px;color:#5A6478;white-space:nowrap}#lscard .pr b{color:#A01C34;width:70px;text-align:right;white-space:nowrap}
+#lscard .dh{font-weight:700}#lscard .dh small{display:inline;font-weight:500}#lscard .br{border-top:0;padding:2px 0 2px 12px;font-size:12.5px}#lscard .br b{font-weight:600}
 #lscard .bf{border-top:1px solid #D5DAE4;font-size:11px;color:#5A6478;padding:9px 14px 0}
 </style>
 </head>
@@ -1063,7 +1064,7 @@ function lsData(c){
     rows.filter(r=>m2Open(r)&&m2Typ(r)===typ).forEach(r=>{ get(m2Name(r.staff)).od++; });
     const all=[...m.values()], od=sum(all,x=>x.od), base=sum(all,x=>x.base);
     all.forEach(x=>{ x.mp=x.base?x.od/x.base:null; x.need=x.base?m2Need(x.od,x.base):x.od; });
-    return {typ,od,base,mp:base?od/base:null,need:m2Need(od,base),list:all.filter(x=>x.need>0).sort((a,b)=>(b.need-a.need)||((b.mp||1)-(a.mp||1)))}; }).filter(x=>x.base||x.od);
+    return {typ,od,base,n:all.length,open:all.filter(x=>x.od),mp:base?od/base:null,need:m2Need(od,base),list:all.filter(x=>x.need>0).sort((a,b)=>(b.need-a.need)||((b.mp||1)-(a.mp||1)))}; }).filter(x=>x.base||x.od);
   o.asof=[...new Set(rows.map(r=>cycOf(r)+'|'+r.asOf))].sort((a,b)=>parseInt(a)-parseInt(b)).map(x=>{ const p=x.split('|'); return 'ดิว '+p[0]+' ณ '+lsD(p[1]); }).join(' · ');
   return o;
 }
@@ -1080,9 +1081,19 @@ function lsMsg(o){
   if(o.miss) t+=`\nผิดนัด ${lsN(o.miss)} ราย${o.unack?` รอหัวหน้ารับทราบ ${lsN(o.unack)} ราย`:''}`;
   const bad=o.teams.filter(x=>x.un||x.need), good=o.teams.filter(x=>!x.un&&!x.need);
   if(bad.length) t+='\n\nทีมที่ต้องเร่ง\n'+bad.map(x=>`• ${x.k}${x.who?' @'+x.who:''} `+[x.un?`ยังไม่ติดตาม ${lsN(x.un)}`:'',x.need?`OD1+@2MOB ต้องเก็บอีก ${lsN(x.need)}`:''].filter(Boolean).join(' · ')).join('\n');
-  o.m2.forEach(g=>{ if(!g.list.length) return; t+=`\n\nOD1+@2MOB ราย ${g.typ} (${lsP(g.mp)})\n`+g.list.slice(0,LS_TOP).map(x=>`• ${g.typ==='Staff'?lsShort(x.who):lsShop(x.who)} ค้าง ${lsN(x.od)}${x.base?' จาก '+lsN(x.base):''} ต้องเก็บอีก ${lsN(x.need)}`).join('\n')+(g.list.length>LS_TOP?`\n• และอีก ${lsN(g.list.length-LS_TOP)} ${g.typ==='Staff'?'คน':'ร้าน'}`:''); });
+  o.m2.forEach(g=>{ if(!g.list.length) return; t+=`\n\nOD1+@2MOB ราย ${g.typ} (${lsP(g.mp)})\n`+g.list.slice(0,LS_TOP).map(x=>`• ${g.typ==='Staff'?lsShort(x.who):lsShop(x.who)} ค้าง ${lsN(x.od)}${x.base?' จาก '+lsN(x.base):''} ต้องเก็บอีก ${lsN(x.need)}`).join('\n')+(g.list.length>LS_TOP?`\n• และอีก ${lsN(g.list.length-LS_TOP)} ${g.typ==='Staff'?'คน':'สาขา ดูครบในรูป'}`:''); });
   if(good.length) t+='\n\n👏 '+good.map(x=>`${x.k}${x.who?' @'+x.who:''}`).join(' · ')+' ติดตามครบและผ่านเกณฑ์';
   return t;
+}
+/* Dealer ทุกร้านทุกสาขาที่ยังมีค้าง @2MOB จัดกลุ่มตามร้าน (คุณปุ้ยสั่ง 22 ธ.ค. 2569) · ร้านที่ไม่มีค้างบอกเป็นจำนวน */
+function lsDealers(g){
+  const m=new Map(); g.open.forEach(x=>{ const p=lsShop(x.who).split(' · '), k=p[0]; if(!m.has(k)) m.set(k,[]); m.get(k).push({b:p.slice(1).join(' · '),x}); });
+  const need=a=>sum(a,v=>v.x.need), val=(od,base,nd)=>`<span class="pc">ค้าง ${lsN(od)}/${base?lsN(base):'-'} · ${lsP(base?od/base:null)}</span><b${nd?'':' style="color:'+LS_G+'"'}>${nd?'เก็บอีก '+lsN(nd):'ผ่าน'}</b>`;
+  const rows=[...m].sort((a,b)=>(sum(b[1],v=>v.x.od)-sum(a[1],v=>v.x.od))||(need(b[1])-need(a[1]))).map(([k,a])=>{
+    a.sort((p,q)=>(q.x.need-p.x.need)||(q.x.od-p.x.od));
+    if(a.length===1) return `<div class="pr"><span class="nm">${esc(k)}${a[0].b?`<small>${esc(a[0].b)}</small>`:''}</span>${val(a[0].x.od,a[0].x.base,a[0].x.need)}</div>`;
+    return `<div class="pr dh"><span class="nm">${esc(k)} <small>${lsN(a.length)} สาขา</small></span><b>ค้าง ${lsN(sum(a,v=>v.x.od))}</b></div>`+a.map(v=>`<div class="pr br"><span class="nm">${esc(v.b||k)}</span>${val(v.x.od,v.x.base,v.x.need)}</div>`).join(''); });
+  return `<div class="bs"><h4>Dealer ที่มีค้าง @2MOB <small>ครบทุกสาขา ${lsN(g.open.length)} จาก ${lsN(g.n)}</small></h4>${rows.join('')}${g.n>g.open.length?`<div class="pr"><span class="nm" style="color:${LS_G}">อีก ${lsN(g.n-g.open.length)} สาขาไม่มีค้าง</span></div>`:''}</div>`;
 }
 /* รูป "ใบติดตามหนี้": กรอบแดง ให้ต่างจากการ์ดยอดขายของออฟฟิศ (คุณปุ้ยเลือก 22 ธ.ค. 2569) */
 function lsCard(o){
@@ -1097,7 +1108,8 @@ function lsCard(o){
     <div class="lg">${seg.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} <b>${lsN(s[1])}</b></span>`).join('')}</div></div>
   ${o.mp!=null?`<div class="bs"><h4>OD1+@2MOB <small>เส้น = เกณฑ์ 2.53%</small></h4>${mb('รวม',o,1)}${o.m2.map(g=>mb(g.typ,g)).join('')}</div>`:''}
   ${o.teams.length?`<div class="bs"><h4>รายทีม</h4><table><tr><th>ทีม</th><th>เหลือ</th><th>ยังไม่ติดตาม</th><th>ผิดนัด</th><th>@2MOB</th></tr>${o.teams.map(x=>`<tr><td>${esc(x.k)}${x.who?' · '+esc(x.who):''}</td><td>${lsN(x.left)}</td><td style="color:${x.un?LS_B:LS_G}">${lsN(x.un)}</td><td style="color:${x.miss?LS_B:LS_G}">${lsN(x.miss)}</td><td style="color:${x.mp>=M2_Y?LS_B:LS_G}">${lsP(x.mp)}</td></tr>`).join('')}</table></div>`:''}
-  ${o.m2.filter(g=>g.list.length).map(g=>`<div class="bs"><h4>${g.typ} ที่ต้องเก็บ @2MOB <small>${lsN(g.list.length)} ${g.typ==='Staff'?'คน':'ร้าน'}</small></h4>${g.list.slice(0,LS_TOP).map(x=>`<div class="pr"><span class="nm">${g.typ==='Staff'?esc(lsShort(x.who)):lsShop(x.who).split(' · ').map((v,i)=>i?`<small>${esc(v)}</small>`:esc(v)).join('')}</span><span class="pc">ค้าง ${lsN(x.od)}/${x.base?lsN(x.base):'-'} · ${lsP(x.mp)}</span><b>เก็บอีก ${lsN(x.need)}</b></div>`).join('')}${g.list.length>LS_TOP?`<div class="pr"><span class="nm">อีก ${lsN(g.list.length-LS_TOP)} ${g.typ==='Staff'?'คน':'ร้าน'}</span><b>เก็บอีก ${lsN(sum(g.list.slice(LS_TOP),x=>x.need))}</b></div>`:''}</div>`).join('')}
+  ${o.m2.filter(g=>g.typ==='Staff'&&g.list.length).map(g=>`<div class="bs"><h4>Staff ที่ต้องเก็บ @2MOB <small>${lsN(g.list.length)} คน</small></h4>${g.list.slice(0,LS_TOP).map(x=>`<div class="pr"><span class="nm">${esc(lsShort(x.who))}</span><span class="pc">ค้าง ${lsN(x.od)}/${x.base?lsN(x.base):'-'} · ${lsP(x.mp)}</span><b>เก็บอีก ${lsN(x.need)}</b></div>`).join('')}${g.list.length>LS_TOP?`<div class="pr"><span class="nm">อีก ${lsN(g.list.length-LS_TOP)} คน</span><b>เก็บอีก ${lsN(sum(g.list.slice(LS_TOP),x=>x.need))}</b></div>`:''}</div>`).join('')}
+  ${o.m2.filter(g=>g.typ==='Dealer'&&g.open.length).map(lsDealers).join('')}
   <div class="bf">เก็บแล้ว = ทีมบันทึกว่าชำระแล้ว · ไฟล์หนี้ ${esc(o.asof)}</div>`;
 }
 function lsTab(k){ $$('[data-act="lstab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===k)); $('#lsImgP').hidden=k!=='img'; $('#lsTxtP').hidden=k!=='txt'; }
