@@ -208,6 +208,7 @@
   .bdg{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:700;line-height:18px;text-align:center}
   .nv .bdg{position:static;margin-left:auto}
   #admin:empty,#admin2:empty{display:none}#admin{order:-2}.pendbox{border-color:#E3B3BC;box-shadow:0 0 0 3px rgba(159,28,51,.08)}
+  .reg select{width:100%!important;max-width:none!important;min-height:48px;padding:0 12px;border:1px solid #C9D0DC;border-radius:8px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}.reg label{display:block;margin-top:12px}.reg .lnk{margin-top:12px}
   .mvtag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#FFF4E0;color:#8A5200;margin-right:8px;vertical-align:2px}
   .pteam{color:var(--navy)!important;font-weight:600}
   .dgrp{margin-top:22px}.dgrp h2{font-size:16px;color:var(--navy);margin:0 0 10px}
@@ -388,7 +389,7 @@ async function api(action, extra = {}) {
 const MSG = {
   EMP_NOT_FOUND:'ไม่พบรหัสพนักงานนี้ กรุณาตรวจสอบอีกครั้ง', EMP_ALREADY_LINKED:'รหัสนี้ถูกผูกกับ LINE อื่นแล้ว กรุณาติดต่อผู้ดูแลระบบ',
   ALREADY_LINKED:'LINE นี้ลงทะเบียนไว้แล้ว', MOVE_EXISTS:'มีคำขอย้าย LINE ของรหัสนี้รออนุมัติอยู่แล้ว', NOT_LINKED:'รหัสนี้ยังไม่ได้ลงทะเบียน กดส่งคำขอเข้าใช้งานได้เลย', NO_REQUEST:'คำขอนี้ถูกจัดการไปแล้ว', INVALID_TOKEN:'การยืนยันตัวตนหมดอายุ กรุณาปิดหน้านี้แล้วเปิดลิงก์ใหม่อีกครั้ง', FORBIDDEN:'คุณไม่มีสิทธิ์ทำรายการนี้',
-  EMP_EXISTS:'มีรหัสพนักงานนี้ในระบบแล้ว ถ้าเคยลบไว้ ให้กดกู้คืนในหัวข้อ "ลบแล้ว" ด้านล่าง', BAD_NAME:'กรุณากรอกชื่อ-นามสกุลให้ครบ', BAD_EMP:'รหัสพนักงานไม่ถูกต้อง', BAD_OP:'ระบบหลังบ้านยังไม่รองรับรายการนี้ (รออัปเดต)',
+  EMP_EXISTS:'มีรหัสพนักงานนี้ในระบบแล้ว ถ้าเคยลบไว้ ให้กดกู้คืนในหัวข้อ "ลบแล้ว" ด้านล่าง', BAD_NAME:'กรุณากรอกชื่อ-นามสกุลให้ครบ', BAD_EMP:'รหัสพนักงานไม่ถูกต้อง', EMP_REMOVED:'รหัสนี้ถูกปิดการใช้งานแล้ว กรุณาติดต่อหัวหน้าให้กู้คืน', BAD_TEAM:'กรุณาเลือกทีม', BAD_ROLE:'กรุณาเลือกตำแหน่ง', HAS_TEAM:'รหัสนี้มีทีมในระบบแล้ว กรุณาเปิดหน้านี้ใหม่แล้วลงทะเบียนด้วยรหัสพนักงาน', REQ_EXISTS:'รหัสนี้มีคำขอรออนุมัติอยู่แล้ว กรุณารอหัวหน้าอนุมัติ', NEED_TEAM:'รหัสนี้ยังไม่มีทีมในระบบ กรุณาแจ้งหัวหน้าให้เพิ่มทีมก่อน', BAD_OP:'ระบบหลังบ้านยังไม่รองรับรายการนี้ (รออัปเดต)',
   DASH_NOT_READY:'Dashboard ยังไม่พร้อม (ระบบกำลังสร้างข้อมูลของวันนี้) ลองใหม่ภายหลัง'
 };
 const say = e => MSG[e.message] || ('เกิดข้อผิดพลาด: ' + e.message);
@@ -1597,9 +1598,9 @@ async function loadPending(boxId) {
     if (!list.length) { box.innerHTML = ''; return; }   // ไม่มีคำขอ: ซ่อนกล่อง
     box.innerHTML = `<div class="card pendbox"><div class="hd"><h2>คำขอรออนุมัติ (${list.length})</h2></div>
       ${list.length ? '<p class="empty">ตรวจว่าชื่อ LINE ตรงกับเจ้าของรหัสพนักงานก่อนกดอนุมัติ · คำขอ "ย้าย LINE" อนุมัติแล้ว LINE เดิมจะเข้าไม่ได้ทันที</p>' : ''}
-      ${list.map(x => `<div class="row"><div>${x.type === 'MOVE' ? '<span class="mvtag">ขอย้าย LINE</span>' : ''}<b>${esc(x.name)}</b> (${esc(x.nick)})
+      ${list.map(x => `<div class="row"><div>${x.type === 'MOVE' ? '<span class="mvtag">ขอย้าย LINE</span>' : x.type === 'NEW' ? `<span class="mvtag">${x.known ? 'เลือกทีมเอง' : 'พนักงานใหม่'}</span>` : ''}<b>${esc(x.name)}</b> (${esc(x.nick)})
         <small>${esc(x.emp)} · ${esc(x.pos)} · ${esc(x.am)} · ${x.type === 'MOVE' ? `LINE เดิม: ${esc(x.oldLineName || '—')} → ใหม่: ${esc(x.lineName)}` : `LINE: ${esc(x.lineName)}`}</small>
-        ${teamOf(x.emp) ? `<small class="pteam">${esc(teamOf(x.emp))}</small>` : ''}</div>
+        ${x.type === 'NEW' ? `<small class="pteam">ทีมที่เลือก: ${esc(x.team)} ${esc(x.teamName)} · Hub ${esc(x.hub)}</small>` : teamOf(x.emp) ? `<small class="pteam">${esc(teamOf(x.emp))}</small>` : ''}</div>
         <div><button class="btn ok" data-emp="${esc(x.emp)}" data-t="${x.type || ''}" data-d="APPROVE">อนุมัติ</button>
         <button class="btn no" data-emp="${esc(x.emp)}" data-t="${x.type || ''}" data-d="REJECT">ปฏิเสธ</button></div></div>`).join('') || ''}</div>`;
     box.querySelectorAll('button[data-emp]').forEach(b => b.onclick = async () => {
@@ -1776,6 +1777,9 @@ function viewRegister(lineName) {
     err.textContent = 'กำลังส่ง…';
     try { await api('register', { empCode: emp }); viewPending(); }
     catch (e) {
+      if (e.message === 'EMP_NOT_FOUND' || e.message === 'NEED_TEAM') {   // ยังไม่มีทีมในระบบ → กรอกตำแหน่งและทีมเอง
+        try { return viewRegisterNew(emp, e.message === 'NEED_TEAM', (await api('regTeams')).teams); } catch (e2) { err.textContent = say(e); return; }
+      }
       if (e.message !== 'EMP_ALREADY_LINKED') { err.textContent = say(e); return; }
       // รหัสนี้ผูกกับ LINE อื่นอยู่ → ขอย้ายมาใช้ LINE นี้ (หัวหน้าอนุมัติ · LINE เดิมยังใช้ได้จนกว่าจะอนุมัติ)
       err.innerHTML = `รหัสนี้ใช้กับ LINE อีกบัญชีอยู่ ถ้าเป็นของคุณและต้องการย้ายมาใช้ LINE นี้ กดปุ่มด้านล่าง
@@ -1785,6 +1789,29 @@ function viewRegister(lineName) {
         try { await api('requestMove', { empCode: emp }); viewPending('move'); } catch (e2) { err.textContent = say(e2); }
       };
     }
+  };
+}
+// พนักงานใหม่ / มีชื่อแล้วแต่ยังไม่มีทีม: คำขอไปที่หัวหน้าของทีมที่เลือก (23 ธ.ค. 2569)
+function viewRegisterNew(emp, known, teams) {
+  const hubs = [...new Set(teams.map(t => t.hub))].sort();
+  app.innerHTML = `<div class="card single reg"><h1>${known ? 'เลือกทีมของคุณ' : 'ลงทะเบียนพนักงานใหม่'}</h1>
+    <p>${known ? `รหัส ${esc(emp)} ยังไม่มีทีมในระบบ` : `ยังไม่มีรหัส ${esc(emp)} ในรายชื่อ ตรวจว่ากรอกรหัสถูกแล้ว`} กรอกข้อมูลด้านล่าง คำขอจะส่งไปที่ผู้อนุมัติของทีมที่เลือก</p>
+    <form id="rnf">${known ? '' : `<label for="rnn">ชื่อ-นามสกุล</label><input id="rnn" maxlength="80" autocomplete="name">
+    <label for="rnk">ชื่อเล่น</label><input id="rnk" maxlength="30" autocomplete="off">`}
+    <label for="rnr">ตำแหน่ง</label><select id="rnr"><option value="">เลือกตำแหน่ง</option>${[['AG', 'AG · Agent'], ['BK', 'BK · Broker'], ['CK', 'CK · Checker'], ['TM', 'TM · หัวหน้าทีม']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+    <label for="rnt">ทีม</label><select id="rnt"><option value="">เลือกทีม</option>${hubs.map(h => `<optgroup label="Hub ${esc(h)}">${teams.filter(t => t.hub === h).map(t => `<option value="${esc(t.code)}">${esc(t.code)} · ${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <button class="btn primary" type="submit" id="rngo">ส่งคำขอเข้าใช้งาน</button><div class="err" id="rnerr" role="alert"></div></form>
+    <button class="lnk" type="button" id="rnback">← แก้รหัสพนักงาน</button></div>`;
+  const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; }, err = document.getElementById('rnerr'), go = document.getElementById('rngo');
+  document.getElementById('rnback').onclick = () => location.reload();
+  document.getElementById('rnf').onsubmit = async ev => {
+    ev.preventDefault();
+    if (!known && val('rnn').length < 3) { err.textContent = say(new Error('BAD_NAME')); return; }
+    if (!val('rnr')) { err.textContent = say(new Error('BAD_ROLE')); return; }
+    if (!val('rnt')) { err.textContent = say(new Error('BAD_TEAM')); return; }
+    err.textContent = 'กำลังส่ง…'; go.disabled = true;
+    try { await api('registerNew', { emp, name: val('rnn'), nick: val('rnk'), role: val('rnr'), team: val('rnt') }); viewPending(); }
+    catch (e) { err.textContent = say(e); go.disabled = false; }
   };
 }
 function viewPending(kind) {
