@@ -616,14 +616,14 @@ const STLAB={APPOINTMENT:'นัดชำระ',PROMISE:'รับปากช�
 const STCLS={APPOINTMENT:'blue',PROMISE:'blue',POSTPONE:'w',REFUSE:'b',NOCONTACT:'n',PAID:'g',RETURN:'w',SEIZE:'b',SHIP:'blue',OTHER:'n',NONE:'n',MISS:'solid'};
 const ST_OPTS=['APPOINTMENT','PROMISE','POSTPONE','REFUSE','NOCONTACT','PAID','RETURN','SEIZE','SHIP','OTHER'];
 const CARRIERS=['Kerry','Flash','J&T','ไปรษณีย์ไทย','อื่นๆ'];
-const STATUS_CHIPS=[['','ทั้งหมด'],['NONE','ยังไม่ติดตาม'],['DONE','ติดตามแล้ว'],['APPT','นัดชำระ'],['MISS','ผิดนัด'],['PAID','ชำระแล้ว'],['UNPAID','ยังไม่ชำระ']];
+const STATUS_CHIPS=[['','ทั้งหมด'],['ACT','ต้องเร่งติดตาม'],['NONE','ยังไม่ติดตาม'],['DONE','ติดตามแล้ว'],['APPT','นัดชำระ'],['MISS','ผิดนัด'],['PAID','ชำระแล้ว'],['UNPAID','ยังไม่ชำระ']];
 const REMAINLAB={'1-3':'1-3 งวด','4-6':'4-6 งวด','7-12':'7-12 งวด','13+':'มากกว่า 12 งวด'};
 const PAGE=40;
 const HUB_NONE='__NONE__', hubKey=r=>r.hub||HUB_NONE;   // บัญชีที่ไม่มี HUB (เช่น ทีมที่ยังไม่อยู่ในตาราง HUB)
 
 let OD_DATA=[], LOGS={}, ACKS={}, META={}, EXTRA=0, CYCLE_START='', USERS=[], editUser=null, curId=null, EF={};
 const STL={Staff:'Staff',Dealer:'Dealer'};
-const state={tab:'overview',gview:'need',am:'ALL',hub:'',bu:'ALL',stype:'ALL',dev:'ALL',m2:'ALL',cyc:'ALL',od:'ALL',team:'',staff:'',bucket:'',status:'',remain:'',search:'',grp:'team',gsort:'cnt',lsort:'prio',limit:PAGE,gexp:false};
+const state={tab:'overview',gview:'need',am:'ALL',hub:'',bu:'ALL',stype:'ALL',dev:'ALL',m2:'ALL',cyc:'ALL',od:'ALL',team:'',own:'',staff:'',bucket:'',status:'',remain:'',search:'',grp:'team',gsort:'cnt',lsort:'prio',limit:PAGE,gexp:false};
 const DEFAULT_STATE=JSON.parse(JSON.stringify(state));
 let AMS=[], BUS=[], CYCS=[], HAS_REMAIN=false, HAS_NEW=false;
 const cycOf=r=>String(parseInt(r.dueDay,10)||0);   // รอบดิว = วันดิวของสัญญา (1, 10, …)
@@ -676,7 +676,7 @@ function onData(res){
     asOf:String(m.asOf||m.dataDate||m.snapshotDate||m.snapshot_date||'').trim(),
     hub:String(m.hub||'').trim(), hubName:String(m.hubName||'').trim(), hubMgr:String(m.hubMgr||'').trim(),
     staffType:(String(m.staffType||m.staff_type||'Staff').trim()==='Dealer'?'Dealer':'Staff'),
-    device:devOf(m.device)
+    device:devOf(m.device), own:String(m.own||'')
   }));
   const _rd = META.reportDate || today();
   const _td = today();
@@ -715,7 +715,15 @@ function onData(res){
   $('#asof').innerHTML='<span>ข้อมูล ณ</span> <b>'+esc(META.reportDateTH||'-')+'</b><small>บัญชี OD '+OD_DATA.length.toLocaleString()+' รายการ'+(CYCLE_START?' · นับผลติดตามตั้งแต่ '+esc(thDate(CYCLE_START)):'')+'</small>';
   if(state.tab==='data' && !META.isAdmin) state.tab='overview';
   $('#loader').style.display='none';
+  fromOffice();
   setTab(state.tab);
+}
+
+/* เปิดจากการ์ด "ทีมและพนักงานที่ต้องโฟกัส" บนหน้าแรกออฟฟิศ → เข้ารายการของคนนั้นเลย (ส่งผ่าน sessionStorage ชื่อจึงไม่ติดไปในลิงก์ · ใช้ครั้งเดียว) */
+function fromOffice(){
+  let g=null; try{ g=JSON.parse(sessionStorage.getItem('voOdGo')||'null'); sessionStorage.removeItem('voOdGo'); }catch(e){}
+  if(!g||!g.own) return;
+  if(OD_DATA.some(r=>r.own===g.own&&(!g.team||r.teamCode===g.team))){ state.own=String(g.own); state.team=String(g.team||''); state.status='ACT'; state.tab='work'; }
 }
 
 /* ===== รอบบิลปัจจุบัน: นับผลติดตามเฉพาะที่บันทึกตั้งแต่วันที่ 1 ของเดือนข้อมูล =====
@@ -759,7 +767,13 @@ function matchRemain(r){
   if(state.remain==='13+')  return v>12;
   return true;
 }
+/* ต้องเร่งติดตาม: ยังไม่ชำระ และ (ผิดนัด หรือ ไม่มีบันทึกใหม่ตั้งแต่ 7 วันขึ้นไปโดยไม่มีนัดรออยู่) — เกณฑ์เดียวกับการ์ดหน้าแรกออฟฟิศ (Monitor.gs) */
+const STALE_DAYS=7, thDayNo=t=>Math.floor((new Date(t).getTime()+7*36e5)/864e5);
+const isAct=r=>{ if(r._st==='PAID'||shipAck(r)) return false; if(r._st==='MISS') return true;
+  if(activeAppt(r)&&r._last.date) return false;
+  return !r._last || thDayNo(Date.now())-thDayNo(r._last.ts)>=STALE_DAYS; };
 function stMatch(r,v){ const s=r._st;
+  if(v==='ACT') return isAct(r);
   if(v==='NONE') return s==='NONE';
   if(v==='DONE') return isFollowed(r) && s!=='PAID';
   if(v==='APPT') return s==='APPOINTMENT'||s==='PROMISE';
@@ -782,6 +796,7 @@ function filtered(skip){
     if(skip!=='remain' && !matchRemain(r)) return false;
     if(skip!=='team' && state.team && r.teamCode!==state.team) return false;
     if(skip!=='staff' && state.staff && r.staff!==state.staff) return false;
+    if(state.own && r.own!==state.own) return false;
     if(skip!=='bucket' && state.bucket && r.bucket!==state.bucket) return false;
     if(skip!=='status' && state.status && !stMatch(r,state.status)) return false;
     if(q && !r._hay.includes(q)) return false;
@@ -801,7 +816,7 @@ function keepScope(){
   }
 }
 function clearFilters(){
-  state.team=state.staff=state.bucket=state.status=state.remain=state.search='';
+  state.team=state.own=state.staff=state.bucket=state.status=state.remain=state.search='';
   state.od='ALL'; state.bu='ALL'; state.am='ALL'; state.stype='ALL'; state.dev='ALL'; state.m2='ALL'; state.cyc='ALL'; state.hub='';
   state.limit=PAGE; $('#q').value='';
   render();
@@ -820,6 +835,7 @@ function activeFilters(){
   if(state.od==='NEW') c.push(['New OD',()=>{state.od='ALL';}]);
   if(state.remain) c.push(['งวดคงเหลือ '+(REMAINLAB[state.remain]||state.remain),()=>{state.remain='';}]);
   if(state.team) c.push(['ทีม '+state.team,()=>{state.team='';state.staff='';}]);
+  if(state.own) c.push(['ดูแลโดย '+state.own,()=>{state.own='';}]);
   if(state.staff) c.push([state.staff,()=>{state.staff='';}]);
   if(state.bucket) c.push([state.bucket,()=>{state.bucket='';}]);
   return c;

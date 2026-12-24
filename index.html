@@ -601,7 +601,7 @@ function drawOdm() {
   const logTo = ODM.lastLog ? ' · บันทึกถึง ' + new Date(ODM.lastLog).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }) : '';
   el.innerHTML = `<div class="hd"><h2>ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส</h2><small>${esc(where + logTo)}</small></div>
     <div class="odm-s"><div><span>ทีมแจ้งเก็บแล้ว</span><b>${pct(tot - left, tot)}%</b><small>เหลือ ${nf(left)} จาก ${nf(tot)}</small></div>
-      <div class="r"><span>ต้องเร่งติดตาม</span><b>${nf(sum('miss') + sum('stale'))}</b><small>ไม่อัปเดต ${nf(sum('stale'))} · ผิดนัด ${nf(sum('miss'))}</small></div>
+      <div class="r"><span>ต้องเร่งติดตาม</span><b>${nf(sum('miss') + sum('stale'))}</b><small>ไม่อัปเดต&nbsp;${nf(sum('stale'))} · ผิดนัด&nbsp;${nf(sum('miss'))}</small></div>
       <div class="r"><span>@2MOB ยังไม่จบ</span><b>${nf(sum('m2'))}</b><small>เร่งติดตาม ${nf(sum('m2act'))} ราย</small></div></div>
     ${need.length ? `<div class="odm-t">${[['TM', 'หัวหน้าทีม'], ['ST', 'พนักงานขาย']].filter(([k]) => G[k].length).map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === tab}">${l} ${G[k].length}</button>`).join('')}</div>
     ${rows.map((p, i) => `<button class="odm-r" data-i="${i}"><span class="m"><b>${esc(p.n)}</b><em>${esc([ROLE_TH[p.role] || p.role, p.team].filter(Boolean).join(' · '))}</em>
