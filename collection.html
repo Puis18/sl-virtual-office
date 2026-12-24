@@ -354,6 +354,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 #lscard table{width:100%;border-collapse:collapse;font-size:13.5px}#lscard th{font-size:11.5px;color:#5A6478;font-weight:600;text-align:right;padding:2px 0 4px}#lscard td{text-align:right;font-weight:700;padding:5px 0;border-top:1px solid #EAEDF3}#lscard th:first-child,#lscard td:first-child{text-align:left}#lscard td:first-child{font-weight:500}
 #lscard .pr{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:5px 0;border-top:1px solid #EAEDF3}#lscard .nm{flex:1;line-height:1.3}#lscard .nm small{display:block;font-size:11.5px;color:#5A6478}#lscard .pc{font-size:12px;color:#5A6478;white-space:nowrap}#lscard .pr b{color:#A01C34;width:70px;text-align:right;white-space:nowrap}
 #lscard .dh{font-weight:700}#lscard .dh small{display:inline;font-weight:500}#lscard .br{border-top:0;padding:2px 0 2px 12px;font-size:12.5px}#lscard .br b{font-weight:600}
+#lscard .nm em{font-style:normal;color:#9A5B00;font-weight:600}#lscard .nm em.k{color:#fff;background:#121B2E;border-radius:3px;padding:0 5px}#lscard .rk{margin:7px 0 0;font-size:11.5px;color:#5A6478}#lscard .rk b{color:#A01C34;font-size:13px}
 #lscard .bf{border-top:1px solid #D5DAE4;font-size:11px;color:#5A6478;padding:9px 14px 0}
 </style>
 </head>
@@ -538,10 +539,14 @@ const Auth = (() => {
     OFFICE_UNAVAILABLE: 'ระบบออฟฟิศไม่ตอบสนอง ลองใหม่อีกครั้ง',
     UNKNOWN_ACTION: 'คำสั่งไม่ถูกต้อง'
   };
+  /* เปิดเบื้องหลังจากหน้าแรกออฟฟิศ (ปุ่มส่งสรุปติดตามหนี้เข้าไลน์): ใช้การล็อกอิน LINE ของหน้าแม่ ไม่ล็อกอินซ้ำ */
+  const FR = (() => { try { return window.parent !== window && window.parent.VO_SLIP && window.parent.liff ? window.parent : null; } catch (e) { return null; } })();
+  const liff = FR ? FR.liff : window.liff;
   let user = null, label = '';
   const loader = () => document.getElementById('loader');
   function card(html) { const l = loader(); l.style.display = 'flex'; l.innerHTML = '<div style="text-align:center;padding:20px;max-width:340px">' + html + '</div>'; }
   function signedOut() {
+    if (FR) throw new Error('INVALID_TOKEN');
     try { liff.logout(); } catch (e) {}
     card('<div style="font-weight:700;font-size:16px;margin-bottom:6px">ออกจากระบบแล้ว</div><div style="color:var(--muted);margin-bottom:14px">การเข้าสู่ระบบหมดอายุ ระบบจึงออกจากระบบให้อัตโนมัติเพื่อความปลอดภัย</div><button class="btn pri" style="width:100%" id="relogin" type="button">เข้าสู่ระบบด้วย LINE อีกครั้ง</button>');
     document.getElementById('relogin').onclick = () => liff.login({ redirectUri: location.origin + location.pathname });
@@ -557,9 +562,10 @@ const Auth = (() => {
     return j;
   }
   return {
+    frame: FR ? e => FR.VO_SLIP(e, window) : null,
     appUrl: '', noPassword: true, backUrl: './',
     async ready() {
-      await liff.init({ liffId: LIFF_ID });
+      if (!FR) await liff.init({ liffId: LIFF_ID });
       if (!liff.isLoggedIn()) { liff.login(); return new Promise(() => {}); }
       const p = await liff.getProfile().catch(() => null);
       user = { userId: (p && p.userId) || '', displayName: (p && p.displayName) || 'ผู้ใช้', role: 'OFFICE' };
@@ -635,6 +641,7 @@ function toast(msg,err){ const t=$('#toast'); t.textContent=msg; t.className='to
 function load(){
   $('#loader').style.display='flex';
   Auth.api('getData').then(onData).catch(e=>{
+    if(Auth.frame) return Auth.frame(e);
     $('#loader').innerHTML='<div style="color:var(--bad);font-weight:600;text-align:center;padding:20px">โหลดข้อมูลไม่สำเร็จ<br><span style="font-weight:400">'+esc(e.message)+'</span><br><br><button class="btn ghost sm" type="button" onclick="resetLoader();load()">ลองใหม่</button></div>';
   });
 }
@@ -717,6 +724,7 @@ function onData(res){
   $('#loader').style.display='none';
   fromOffice();
   setTab(state.tab);
+  if(Auth.frame) Auth.frame(null);
 }
 
 /* เปิดจากการ์ด "ทีมและพนักงานที่ต้องโฟกัส" บนหน้าแรกออฟฟิศ → เข้ารายการของคนนั้นเลย (ส่งผ่าน sessionStorage ชื่อจึงไม่ติดไปในลิงก์ · ใช้ครั้งเดียว) */
@@ -1061,6 +1069,7 @@ async function lsRoster(){ if(!LS_ROS&&Auth.roster) try{ LS_ROS=await Promise.ra
 function lsNick(role,hub,team,full){ const R=LS_ROS, hubOf=c=>((R.teams||[]).find(t=>t.code===c)||{}).hub;
   const p=R&&R.staff?R.staff.find(x=>x.role===role&&(team?x.team===team:(x.hub===hub||x.team===hub||hubOf(x.team)===hub))):null;
   return p&&p.nick?p.nick:lsFirst(full); }
+function lsPNick(n){ const p=((LS_ROS&&LS_ROS.staff)||[]).find(x=>String(x.name||'').replace(/\s+/g,' ').trim()===n); return p&&p.nick||''; }
 function lsStat(rows,bases){
   const n=rows.length, paid=rows.filter(r=>r._st==='PAID').length, miss=rows.filter(r=>r._st==='MISS');
   const od=rows.filter(m2Open).length, base=sum(bases,b=>b.units);
@@ -1069,40 +1078,51 @@ function lsStat(rows,bases){
     od, base, mp:base?od/base:null, need:m2Need(od,base)};
 }
 function lsData(c){
-  const inC=r=>c.t==='team'?r.teamCode===c.k:hubKey(r)===c.k, rows=OD_DATA.filter(inC), bases=MOB2B.filter(b=>c.t==='team'?b.teamCode===c.k:b.hub===c.k);
+  const inC=r=>c.t==='all'||(c.t==='am'?r.am===c.k:c.t==='staff'?r.own===c.k&&r.teamCode===c.team:c.t==='team'?r.teamCode===c.k:hubKey(r)===c.k), rows=OD_DATA.filter(inC);
+  /* รายคน: จำนวนเคส = ที่คนนั้นดูแล (own) · @2MOB = สัญญาที่คนนั้นขายเอง ตามเกณฑ์ใบเหลือง */
+  const m2r=c.t==='staff'?OD_DATA.filter(r=>r.staff===c.k):rows, bases=MOB2B.filter(b=>c.t==='all'||(c.t==='am'?b.am===c.k:c.t==='staff'?b.staff===c.k:c.t==='team'?b.teamCode===c.k:b.hub===c.k));
   const o=Object.assign(lsStat(rows,bases),c,{r0:rows[0]||{}});
-  o.who=c.t==='team'?lsNick('TM','',c.k,o.r0.tm):lsNick('HRM',c.k,'',o.r0.hubMgr); o.role=c.t==='team'?'TM':'Hub RM';
-  o.teams=c.t==='team'?[]:[...new Set(rows.map(r=>r.teamCode).filter(Boolean))].map(t=>{ const tr=rows.filter(r=>r.teamCode===t);
+  if(c.t==='staff'){ o.od=m2r.filter(m2Open).length; o.mp=o.base?o.od/o.base:null; o.need=m2Need(o.od,o.base); }
+  o.who=c.t==='team'?lsNick('TM','',c.k,o.r0.tm):c.t==='hub'?lsNick('HRM',c.k,'',o.r0.hubMgr):''; o.role=c.t==='team'?'TM':c.t==='hub'?'Hub RM':'';
+  if(c.t==='staff') o.who=lsPNick(c.k);
+  o.teams=c.t==='team'||c.t==='staff'?[]:[...new Set(rows.map(r=>r.teamCode).filter(Boolean))].map(t=>{ const tr=rows.filter(r=>r.teamCode===t);
     return Object.assign(lsStat(tr,bases.filter(b=>b.teamCode===t)),{k:t,who:lsNick('TM','',t,tr[0].tm)}); }).sort((a,b)=>(b.un-a.un)||(b.need-a.need)||(b.left-a.left));
   /* OD1+@2MOB รายคน (Staff) / รายร้าน·สาขา (Dealer) · ตัวตั้งและตัวหารชุดเดียวกับแท็บ OD1+@2MOB */
   o.m2=['Staff','Dealer'].map(typ=>{ const m=new Map(), get=k=>{ let x=m.get(k); if(!x) m.set(k,x={who:k,od:0,base:0}); return x; };
-    bases.filter(b=>b.typ===typ).forEach(b=>{ get(m2Name(b.staff)).base+=b.units; });
-    rows.filter(r=>m2Open(r)&&m2Typ(r)===typ).forEach(r=>{ get(m2Name(r.staff)).od++; });
+    bases.filter(b=>b.typ===typ).forEach(b=>{ const x=get(m2Name(b.staff)); x.base+=b.units; x.team=x.team||b.teamCode; });
+    m2r.filter(r=>m2Open(r)&&m2Typ(r)===typ).forEach(r=>{ const x=get(m2Name(r.staff)); x.od++; x.team=x.team||r.teamCode; });
     const all=[...m.values()], od=sum(all,x=>x.od), base=sum(all,x=>x.base);
     all.forEach(x=>{ x.mp=x.base?x.od/x.base:null; x.need=x.base?m2Need(x.od,x.base):x.od; });
     return {typ,od,base,n:all.length,open:all.filter(x=>x.od),mp:base?od/base:null,need:m2Need(od,base),list:all.filter(x=>x.need>0).sort((a,b)=>(b.need-a.need)||((b.mp||1)-(a.mp||1)))}; }).filter(x=>x.base||x.od);
   o.asof=[...new Set(rows.map(r=>cycOf(r)+'|'+r.asOf))].sort((a,b)=>parseInt(a)-parseInt(b)).map(x=>{ const p=x.split('|'); return 'ดิว '+p[0]+' ณ '+lsD(p[1]); }).join(' · ');
   return o;
 }
-const LS_TOP=5, lsShort=n=>{ const p=String(n||'').trim().split(/\s+/); return lsFirst(n)+(p[1]?' '+p[1].replace(/^[เแโใไ]/,'').slice(0,1)+'.':''); };
+const LS_TOP=5, LS_TXT=15, lsShort=n=>{ const p=String(n||'').trim().split(/\s+/); return lsFirst(n)+(p[1]?' '+p[1].replace(/^[เแโใไ]/,'').slice(0,1)+'.':''); };
 const lsShop=n=>String(n||'').replace(/\s*\(S\d+\)/g,'').replace('· สาขา ','· ').trim();
 const lsD=s=>new Date(s).toLocaleDateString('th-TH',{day:'numeric',month:'short'}), lsN=n=>n.toLocaleString(), lsP=p=>p==null?'-':(p*100).toFixed(2)+'%';
+const lsHead=o=>o.t==='team'?'ทีม '+o.k:o.t==='hub'?'Hub '+o.k:o.t==='all'?'ทุก AM':o.k;
+/* เกิน 2.53% = ใบเหลือง · เกินต่อเนื่องเดือนที่ 2 = ใบแดง · ตั้งแต่ 10% = ใบดำ — ระบบมีผลเฉพาะรอบนี้ จึงบอกได้แค่ว่าเสี่ยง */
+const lsRisk=p=>p>=M2_B?'เกิน 10% เสี่ยงใบดำ':'เสี่ยงใบเหลือง';
 function lsMsg(o){
   let a;
   if(o.un&&o.need) a=`ยังไม่ติดตาม ${lsN(o.un)} ราย และ OD1+@2MOB อยู่ที่ ${lsP(o.mp)} ต้องเก็บอีก ${lsN(o.need)} ราย เร่งด่วนครับ`;
   else if(o.need) a=`ติดตามครบทุกรายแล้ว ดีมากครับ แต่ OD1+@2MOB ยังอยู่ที่ ${lsP(o.mp)} ต้องเก็บอีก ${lsN(o.need)} ราย ให้ต่ำกว่า 2.53% ฝากเร่งต่อครับ`;
   else if(o.un) a=`${o.mp!=null?'OD1+@2MOB ผ่านเกณฑ์แล้ว ดีครับ แต่':''}ยังไม่ติดตาม ${lsN(o.un)} ราย ฝากโทรให้ครบวันนี้ครับ`;
   else a=`ติดตามครบทุกราย${o.mp!=null?' และ OD1+@2MOB ผ่านเกณฑ์':''} เยี่ยมมากครับ รักษาระดับนี้ไว้นะครับ`;
-  let t=`@${o.role} ${o.k}${o.who?' '+o.who:''} ${a}\n\nเก็บได้แล้ว ${lsN(o.paid)} จาก ${lsN(o.n)} ราย (${Math.round(o.paid/o.n*100)}%) เหลือ ${lsN(o.left)} ราย`;
+  const to=o.t==='staff'?`@${o.who||lsFirst(o.k)} (${o.team})`:o.role?`@${o.role} ${o.k}${o.who?' '+o.who:''}`:`ติดตามหนี้ ${lsHead(o)}`;
+  let t=`${to} ${a}\n\nเก็บได้แล้ว ${lsN(o.paid)} จาก ${lsN(o.n)} ราย (${Math.round(o.paid/o.n*100)}%) เหลือ ${lsN(o.left)} ราย`;
   if(o.miss) t+=`\nผิดนัด ${lsN(o.miss)} ราย${o.unack?` รอหัวหน้ารับทราบ ${lsN(o.unack)} ราย`:''}`;
   const bad=o.teams.filter(x=>x.un||x.need), good=o.teams.filter(x=>!x.un&&!x.need);
   if(bad.length) t+='\n\nทีมที่ต้องเร่ง\n'+bad.map(x=>`• ${x.k}${x.who?' @'+x.who:''} `+[x.un?`ยังไม่ติดตาม ${lsN(x.un)}`:'',x.need?`OD1+@2MOB ต้องเก็บอีก ${lsN(x.need)}`:''].filter(Boolean).join(' · ')).join('\n');
-  o.m2.forEach(g=>{ if(!g.list.length) return; t+=`\n\nOD1+@2MOB ราย ${g.typ} (${lsP(g.mp)})\n`+g.list.slice(0,LS_TOP).map(x=>`• ${g.typ==='Staff'?lsShort(x.who):lsShop(x.who)} ค้าง ${lsN(x.od)}${x.base?' จาก '+lsN(x.base):''} ต้องเก็บอีก ${lsN(x.need)}`).join('\n')+(g.list.length>LS_TOP?`\n• และอีก ${lsN(g.list.length-LS_TOP)} ${g.typ==='Staff'?'คน':'สาขา ดูครบในรูป'}`:''); });
+  if(o.t!=='staff') o.m2.forEach(g=>{ if(!g.list.length) return; const top=g.typ==='Staff'?LS_TXT:LS_TOP;
+    t+=`\n\n${g.typ==='Staff'?'พนักงานเสี่ยงใบเหลือง/ใบแดง':'Dealer'} OD1+@2MOB (รวม ${lsP(g.mp)})\n`+g.list.slice(0,top).map(x=>`• ${g.typ==='Staff'?lsShort(x.who)+(o.teams.length>1&&x.team?' '+x.team:'')+(x.mp>=M2_B?' (เกิน 10%)':''):lsShop(x.who)} ค้าง ${lsN(x.od)}${x.base?' จาก '+lsN(x.base):''} ต้องเก็บอีก ${lsN(x.need)}`).join('\n')+(g.list.length>top?`\n• และอีก ${lsN(g.list.length-top)} ${g.typ==='Staff'?'คน':(o.t==='am'||o.t==='all'?'สาขา ดูในใบราย Hub':'สาขา ดูครบในรูป')}`:''); });
   if(good.length) t+='\n\n👏 '+good.map(x=>`${x.k}${x.who?' @'+x.who:''}`).join(' · ')+' ติดตามครบและผ่านเกณฑ์';
   return t;
 }
 /* Dealer ทุกร้านทุกสาขาที่ยังมีค้าง @2MOB จัดกลุ่มตามร้าน (คุณปุ้ยสั่ง 22 ธ.ค. 2569) · ร้านที่ไม่มีค้างบอกเป็นจำนวน */
-function lsDealers(g){
+function lsDealers(g,o){
+  if(o.t==='am'||o.t==='all'){ if(!g.list.length) return ''; const top=g.list.slice(0,LS_TXT);
+    return `<div class="bs"><h4>Dealer ที่ต้องเก็บ @2MOB <small>${lsN(g.list.length)} จาก ${lsN(g.n)} สาขา</small></h4>${top.map(x=>`<div class="pr"><span class="nm">${esc(lsShop(x.who))}<small>${esc(x.team||'')}</small></span><span class="pc">ค้าง ${lsN(x.od)}/${x.base?lsN(x.base):'-'} · ${lsP(x.mp)}</span><b>เก็บอีก ${lsN(x.need)}</b></div>`).join('')}${g.list.length>top.length?`<div class="pr"><span class="nm">อีก ${lsN(g.list.length-top.length)} สาขา ดูในใบราย Hub</span><b>เก็บอีก ${lsN(sum(g.list.slice(LS_TXT),x=>x.need))}</b></div>`:''}</div>`; }
   const m=new Map(); g.open.forEach(x=>{ const p=lsShop(x.who).split(' · '), k=p[0]; if(!m.has(k)) m.set(k,[]); m.get(k).push({b:p.slice(1).join(' · '),x}); });
   const need=a=>sum(a,v=>v.x.need), val=(od,base,nd)=>`<span class="pc">ค้าง ${lsN(od)}/${base?lsN(base):'-'} · ${lsP(base?od/base:null)}</span><b${nd?'':' style="color:'+LS_G+'"'}>${nd?'เก็บอีก '+lsN(nd):'ผ่าน'}</b>`;
   const rows=[...m].sort((a,b)=>(sum(b[1],v=>v.x.od)-sum(a[1],v=>v.x.od))||(need(b[1])-need(a[1]))).map(([k,a])=>{
@@ -1112,23 +1132,32 @@ function lsDealers(g){
   return `<div class="bs"><h4>Dealer ที่มีค้าง @2MOB <small>ครบทุกสาขา ${lsN(g.open.length)} จาก ${lsN(g.n)}</small></h4>${rows.join('')}${g.n>g.open.length?`<div class="pr"><span class="nm" style="color:${LS_G}">อีก ${lsN(g.n-g.open.length)} สาขาไม่มีค้าง</span></div>`:''}</div>`;
 }
 /* รูป "ใบติดตามหนี้": กรอบแดง ให้ต่างจากการ์ดยอดขายของออฟฟิศ (คุณปุ้ยเลือก 22 ธ.ค. 2569) */
+const LS_RULE='สิ้นเดือนนี้ยังเกิน 2.53% = ใบเหลือง · ถ้าเดือนก่อนเกินด้วย = ใบแดง · ตั้งแต่ 10% = ใบดำ';
 function lsCard(o){
   const d=new Date(), f=x=>d.toLocaleDateString('th-TH',x), oth=o.left-o.un-o.miss-o.appt;
   const seg=[['เก็บแล้ว',o.paid,'#0B6B3A'],['นัดชำระ',o.appt,'#1E3763'],['ติดต่อแล้ว ยังไม่จบ',oth,'#98A2B5'],['ผิดนัด',o.miss,'#A01C34'],['ยังไม่ติดตาม',o.un,'#E08A96']];
   const mx=Math.max(.05,...o.m2.map(g=>g.mp||0),o.mp||0)*1.15;
   const mb=(n,x,b)=>x.mp==null?'':`<div class="mr"><span class="mn"${b?' style="font-weight:700"':''}>${n}</span><span class="mt"><i style="width:${x.mp/mx*100}%;background:${x.mp>=M2_Y?LS_B:LS_G}"></i><u style="left:${M2_Y/mx*100}%"></u></span><b style="color:${x.mp>=M2_Y?LS_B:LS_G}">${lsP(x.mp)}</b><small>${x.need?'เก็บอีก '+lsN(x.need):'ผ่าน'}</small></div>`;
   return `<div class="bt"><b>ใบติดตามหนี้</b><span>${f({weekday:'short'})} ${f({day:'numeric',month:'short'})} · ${d.toTimeString().slice(0,5)} น.</span></div>
-  <div class="bh"><h3>${esc((o.t==='team'?'ทีม ':'Hub ')+o.k)}<span>${esc(o.who?o.role+' '+o.who:'')}</span></h3>
+  <div class="bh"><h3>${esc(lsHead(o))}<span>${esc(o.t==='staff'?(o.who?o.who+' · ':'')+'ทีม '+o.team:o.who?o.role+' '+o.who:'')}</span></h3>
     <div class="hero"><div><small>เหลือต้องเก็บ</small><b>${lsN(o.left)}</b> ราย</div><div class="hr"><small>เก็บแล้ว ${lsN(o.paid)} จาก ${lsN(o.n)}</small><b>${Math.round(o.paid/o.n*100)}%</b></div></div>
     <div class="sb">${seg.filter(s=>s[1]>0).map(s=>`<i style="width:${s[1]/o.n*100}%;background:${s[2]}"></i>`).join('')}</div>
     <div class="lg">${seg.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} <b>${lsN(s[1])}</b></span>`).join('')}</div></div>
-  ${o.mp!=null?`<div class="bs"><h4>OD1+@2MOB <small>เส้น = เกณฑ์ 2.53%</small></h4>${mb('รวม',o,1)}${o.m2.map(g=>mb(g.typ,g)).join('')}</div>`:''}
+  ${o.mp!=null?`<div class="bs"><h4>OD1+@2MOB <small>เส้น = เกณฑ์ 2.53%</small></h4>${mb('รวม',o,1)}${o.t==='staff'?`<p class="rk">${o.need?`<b>${lsRisk(o.mp)}</b> ค้าง ${lsN(o.od)} จาก ${lsN(o.base)} ราย<br>`:''}${LS_RULE}</p>`:o.m2.map(g=>mb(g.typ,g)).join('')}</div>`:''}
   ${o.teams.length?`<div class="bs"><h4>รายทีม</h4><table><tr><th>ทีม</th><th>เหลือ</th><th>ยังไม่ติดตาม</th><th>ผิดนัด</th><th>@2MOB</th></tr>${o.teams.map(x=>`<tr><td>${esc(x.k)}${x.who?' · '+esc(x.who):''}</td><td>${lsN(x.left)}</td><td style="color:${x.un?LS_B:LS_G}">${lsN(x.un)}</td><td style="color:${x.miss?LS_B:LS_G}">${lsN(x.miss)}</td><td style="color:${x.mp>=M2_Y?LS_B:LS_G}">${lsP(x.mp)}</td></tr>`).join('')}</table></div>`:''}
-  ${o.m2.filter(g=>g.typ==='Staff'&&g.list.length).map(g=>`<div class="bs"><h4>Staff ที่ต้องเก็บ @2MOB <small>${lsN(g.list.length)} คน</small></h4>${g.list.slice(0,LS_TOP).map(x=>`<div class="pr"><span class="nm">${esc(lsShort(x.who))}</span><span class="pc">ค้าง ${lsN(x.od)}/${x.base?lsN(x.base):'-'} · ${lsP(x.mp)}</span><b>เก็บอีก ${lsN(x.need)}</b></div>`).join('')}${g.list.length>LS_TOP?`<div class="pr"><span class="nm">อีก ${lsN(g.list.length-LS_TOP)} คน</span><b>เก็บอีก ${lsN(sum(g.list.slice(LS_TOP),x=>x.need))}</b></div>`:''}</div>`).join('')}
-  ${o.m2.filter(g=>g.typ==='Dealer'&&g.open.length).map(lsDealers).join('')}
+  ${o.t==='staff'?'':o.m2.filter(g=>g.typ==='Staff'&&g.list.length).map(g=>`<div class="bs"><h4>Staff ที่ต้องเก็บ @2MOB <small>${lsN(g.list.length)} คน</small></h4>${g.list.map(x=>`<div class="pr"><span class="nm">${esc(lsShort(x.who))}<small>${esc(o.teams.length>1&&x.team?x.team+' · ':'')}<em${x.mp>=M2_B?' class="k"':''}>${lsRisk(x.mp)}</em></small></span><span class="pc">ค้าง ${lsN(x.od)}/${x.base?lsN(x.base):'-'} · ${lsP(x.mp)}</span><b>เก็บอีก ${lsN(x.need)}</b></div>`).join('')}<p class="rk">${LS_RULE}</p></div>`).join('')}
+  ${o.t==='staff'?'':o.m2.filter(g=>g.typ==='Dealer'&&g.open.length).map(g=>lsDealers(g,o)).join('')}
   <div class="bf">เก็บแล้ว = ทีมบันทึกว่าชำระแล้ว · ไฟล์หนี้ ${esc(o.asof)}</div>`;
 }
 function lsTab(k){ $$('[data-act="lstab"]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===k)); $('#lsImgP').hidden=k!=='img'; $('#lsTxtP').hidden=k!=='txt'; }
+async function lsDraw(o){
+  let el=$('#lscard'); if(el) el.remove(); el=document.createElement('div'); el.id='lscard'; el.setAttribute('aria-hidden','true'); el.innerHTML=lsCard(o); document.body.appendChild(el);
+  try{
+    if(!window.html2canvas) await new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
+    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+    return await html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false});
+  }finally{ el.remove(); }
+}
 async function lsOpen(){
   const c=lsScope(); if(!c) return; if(!OD_DATA.some(r=>c.t==='team'?r.teamCode===c.k:r.hub===c.k)) return toast('ไม่มีข้อมูล '+c.k,true);
   $('#lsT').textContent='ส่งสรุปติดตามหนี้ '+c.k+' เข้าไลน์';
@@ -1139,17 +1168,17 @@ async function lsOpen(){
   await lsRoster(); if(!$('#lsTx')||$('#ovLine').hidden) return;
   const o=lsData(c); $('#lsTx').value=lsMsg(o);
   $('#lsCp').onclick=async()=>{ const ta=$('#lsTx'); try{ await navigator.clipboard.writeText(ta.value); }catch(e){ ta.select(); document.execCommand('copy'); } toast('คัดลอกข้อความแล้ว ไปวางในไลน์ได้เลย'); };
-  let el=$('#lscard'); if(el) el.remove(); el=document.createElement('div'); el.id='lscard'; el.setAttribute('aria-hidden','true'); el.innerHTML=lsCard(o); document.body.appendChild(el);
   try{
-    if(!window.html2canvas) await new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload=ok; sc.onerror=no; document.head.appendChild(sc); });
-    if(document.fonts&&document.fonts.ready) await document.fonts.ready;
-    const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false}), url=cv.toDataURL('image/png');
+    const cv=await lsDraw(o), url=cv.toDataURL('image/png');
     $('#lsImg').src=url; $('#lsDl').href=url; $('#lsSt').textContent='กดค้างที่รูปเพื่อบันทึกหรือส่งต่อได้ด้วย';
     const file=new File([await new Promise(r=>cv.toBlob(r,'image/png'))],'ติดตามหนี้-'+c.k+'.png',{type:'image/png'});
     $('#lsShare').onclick=()=>navigator.canShare&&navigator.canShare({files:[file]})?navigator.share({files:[file]}).catch(()=>{}):toast('เครื่องนี้แชร์รูปตรงไม่ได้ กดค้างที่รูปหรือกด "บันทึกรูป"',true);
   }catch(e){ if($('#lsSt')) $('#lsSt').textContent='สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง หรือแคปหน้าจอแทน'; }
-  finally{ el.remove(); }
 }
+/* หน้าแรกออฟฟิศเปิดหน้านี้ไว้เบื้องหลังแล้วขอใบติดตามหนี้ใบเดียวกัน (c = {t:'all'|'am'|'hub'|'team'|'staff', k, team}) · ข้อมูลผ่านการตรวจสิทธิ์ของ getData ตามปกติ */
+async function slipMake(c){ await lsRoster(); const o=lsData(c); if(!o.n) throw new Error('ไม่มีข้อมูล');
+  return {url:(await lsDraw(o)).toDataURL('image/png'), msg:lsMsg(o), left:o.left, need:o.need}; }
+function slipStaff(c){ const g=lsData(c).m2.find(x=>x.typ==='Staff'); return (g?g.list:[]).map(x=>({n:x.who,team:x.team||'',need:x.need,mp:x.mp})); }
 
 /* ===== แท็บ / เมนู ===== */
 function renderNav(){
