@@ -82,7 +82,7 @@ header .w{justify-content:space-between}header a{color:var(--navy);font-weight:6
 textarea{border:1px solid #BFC8D5;border-radius:8px;padding:10px 12px;font-size:16px;width:100%;min-height:70px;font-weight:400}
 #load{min-height:50vh;display:grid;place-items:center;text-align:center;padding:24px}#load p{max-width:340px;margin:0 auto 14px}
 #zoom{background:#000;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}#zoom img{width:100%;height:100%;object-fit:contain}
-.busy{pointer-events:none;opacity:.55}h1,h2,h3{text-wrap:balance}
+.busy{pointer-events:none;opacity:.55}.busy dialog>*{opacity:.45}h1,h2,h3{text-wrap:balance}
 </style>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
@@ -97,7 +97,7 @@ textarea{border:1px solid #BFC8D5;border-radius:8px;padding:10px 12px;font-size:
 const LIFF_ID='2012282702-qtqjFxgj',API_URL='https://script.google.com/macros/s/AKfycbzo5FBSzCbaix26haBGUq4Wfdri3Uw18Do2gkq7ejjELYJzCkDN8KoaTbgthsrqUW2FVA/exec';
 const $=i=>document.getElementById(i),fm=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const say=t=>{const e=$('toast');e.textContent=t;try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}clearTimeout(say.t);say.t=setTimeout(()=>{e.textContent='';try{e.hidePopover()}catch(x){}},3600)};   // popover = ขึ้นเหนือหน้าต่างเคส
+const say=(t,ms)=>{const e=$('toast');e.textContent=t;try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}clearTimeout(say.t);say.t=setTimeout(()=>{e.textContent='';try{e.hidePopover()}catch(x){}},ms||3600)};   // popover = ขึ้นเหนือหน้าต่างเคส
 const tag=(t,c)=>`<span class="tag ${c||''}">${esc(t)}</span>`;
 const S={done:['สำเร็จ','#2F9A63','green'],wait:['รอหัวหน้าตรวจ','#5F97DD','blue'],doing:['กำลังทำ','#8FB8EC','blue'],appt:['นัดแล้ว','#E8B04B','amber'],fail:['ติดปัญหา','#D9596F','red'],new:['ยังไม่เริ่ม','#A9B4C7','']};
 const G=[['Priority 1 ยึดเครื่อง (ค้าง 3 งวดขึ้นไป)',c=>c.pri==1&&c.kind=='S'],['Priority 1 ลง MDM ใหม่ (ค้าง 1–2 งวด)',c=>c.pri==1&&c.kind!='S'],['Priority 3 เร่งก่อน',c=>c.pri==3&&/เร่งก่อน/.test(c.task)],['Priority 3 ติดตามเพิ่ม',c=>c.pri==3&&!/เร่งก่อน/.test(c.task)],['Priority 2 ผ่อนปกติ',c=>c.pri==2]];
@@ -113,19 +113,24 @@ const apt=a=>new Date(a+':00+07:00').toLocaleString('th-TH',{weekday:'short',day
 /* ---------- เชื่อมต่อ ---------- */
 const MSG={NO_ROLE:'บัญชีนี้ยังไม่มีสิทธิ์ใช้งาน กรุณาลงทะเบียนในออฟฟิศและรอหัวหน้าอนุมัติ',OFFICE_UNAVAILABLE:'ระบบออฟฟิศไม่ตอบสนอง ลองใหม่อีกครั้ง',UNKNOWN_ACTION:'ระบบกำลังอัปเดต ลองใหม่อีกครั้งใน 2-3 นาที'};
 function gate(t,b,fn){$('app').hidden=true;$('load').hidden=false;$('load').innerHTML=`<div><p>${esc(t)}</p>${b?`<button class="b n" id="gb">${esc(b)}</button>`:''}</div>`;if(b)$('gb').onclick=fn}
-function relogin(){try{liff.logout()}catch(e){}gate('การเข้าสู่ระบบหมดอายุ','เข้าสู่ระบบด้วย LINE อีกครั้ง',()=>liff.login({redirectUri:location.origin+location.pathname}));return new Promise(()=>{})}
+const lock_=on=>{busy=on;document.body.classList.toggle('busy',on)};
+function relogin(){   // ต้องปิดหน้าต่างและปลดล็อกปุ่มก่อน ไม่อย่างนั้นหน้าล็อกอินถูกบังและกดไม่ได้
+ const app=liff.isInClient&&liff.isInClient();lock_(false);try{sessionStorage.setItem('rcDraft',JSON.stringify({emp:D&&D.me.emp,draft}))}catch(e){}
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());clearTimeout(say.t);try{$('toast').hidePopover()}catch(e){}if(!app)try{liff.logout()}catch(e){}
+ gate('การเข้าสู่ระบบหมดอายุ เข้าใหม่แล้วทำต่อได้',app?'เปิดหน้านี้ใหม่':'เข้าสู่ระบบด้วย LINE อีกครั้ง',()=>app?location.replace('https://liff.line.me/'+LIFF_ID+'?go=recall'):liff.login({redirectUri:location.origin+location.pathname}));return new Promise(()=>{})}
+function undraft(){try{const o=JSON.parse(sessionStorage.getItem('rcDraft')||'null');sessionStorage.removeItem('rcDraft');if(o&&o.emp==D.me.emp)Object.keys(o.draft).forEach(k=>{if(by[k]&&!draft[k])draft[k]=o.draft[k]})}catch(e){}}
 async function call(action,extra){
  const k=liff.getDecodedIDToken&&liff.getDecodedIDToken();if(k&&k.exp*1000<Date.now()+60000)return relogin();
- let j;try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({action,idToken:liff.getIDToken()},extra||{}))});j=await r.json()}catch(e){throw new Error('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}
+ let j;const ac=new AbortController,tm=setTimeout(()=>ac.abort(),window.RC_TIMEOUT||150000);try{const r=await fetch(API_URL,{method:'POST',signal:ac.signal,body:JSON.stringify(Object.assign({action,idToken:liff.getIDToken()},extra||{}))});j=await r.json()}catch(e){throw new Error(ac.signal.aborted?'ใช้เวลานานเกินไป กดรีเฟรชดูก่อนว่าบันทึกแล้วหรือยัง':'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}finally{clearTimeout(tm)}
  if(!j.ok&&j.error=='INVALID_TOKEN')return relogin();if(!j.ok)throw new Error(MSG[j.error]||j.error);return j}
 async function load(){
  D=await call('rcData');by={};TM={};D.teams.forEach(t=>TM[t.code]=t);
  C=D.cases.map(r=>{const c={};D.head.forEach((h,i)=>c[h]=r[i]);c.id=String(c.contractNo);c.x=D.st[c.id]||{st:'new'};by[c.id]=c;return c});
- if(!tab)tab=D.me.top=='SELF'?'me':'ov';$('load').hidden=true;$('app').hidden=false;draw()}
+ undraft();if(!tab)tab=D.me.top=='SELF'?'me':'ov';$('load').hidden=true;$('app').hidden=false;draw()}
 async function act(a,ids,data,ok){
- if(busy)return false;busy=true;document.body.classList.add('busy');say('กำลังบันทึก…');
+ if(busy)return false;lock_(true);say('กำลังบันทึก… รอสักครู่',155000);
  try{const j=await call('rcAct',{act:a,contracts:ids,data:data||{}});Object.keys(j.st).forEach(k=>{if(by[k])by[k].x=j.st[k]});say(j.warn||ok);return true}
- catch(e){say(e.message);return false}finally{busy=false;document.body.classList.remove('busy');draw()}}
+ catch(e){say(e.message);return false}finally{lock_(false);draw()}}
 
 /* ---------- ช่วยคำนวณ ---------- */
 const mine=c=>c.x.emp==D.me.emp||(c.x.sub&&c.x.sub.emp==D.me.emp),deleOk=c=>c.x.dele&&c.x.dele.st=='ok';
