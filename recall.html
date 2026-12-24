@@ -98,7 +98,7 @@ textarea{border:1px solid #BFC8D5;border-radius:8px;padding:10px 12px;font-size:
 .fb input,.fb select{min-height:46px;min-width:0;width:100%;border:1px solid #BFC8D5;border-radius:8px;background:#fff;font-size:16px;padding:0 10px;text-overflow:ellipsis}.fb select.on{border:2px solid var(--navy);font-weight:600;color:var(--navy)}
 .fx{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px;color:var(--sub)}.fx button{border:0;background:none;color:var(--red);font-weight:600;min-height:44px;white-space:nowrap;padding:0}
 @media(min-width:821px){.fb{grid-template-columns:repeat(5,minmax(0,1fr))}.fb input{grid-column:auto}}
-@media(max-width:480px){.fb{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fb select{padding:0 4px 0 8px}}
+@media(max-width:480px){.fb{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fb select{padding:0 4px 0 8px}.fb select:last-of-type:nth-child(3n+2){grid-column:1/-1}}
 </style>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
