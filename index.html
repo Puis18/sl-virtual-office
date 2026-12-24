@@ -1192,9 +1192,10 @@ async function loadSales(top) {
       hf.classList.toggle('on', HF_OPEN);
       const tg = document.getElementById('ftog');
       if (tg) tg.onclick = () => { HF_OPEN = !HF_OPEN; hf.classList.toggle('on', HF_OPEN); tg.setAttribute('aria-expanded', HF_OPEN); };
-      bindSearch();      // ปุ่มส่งผลงานเข้าไลน์ (4 ธ.ค. 2569): โชว์เมื่อกรองถึง Hub หรือทีม · Hub RM ขึ้นไป
-      if ((SALES_HUB || SALES_TEAM) && canManage()) { hf.insertAdjacentHTML('beforeend', `<button class="lsbtn" id="lsbtn">📸 ส่งผลงาน ${esc(SALES_TEAM || SALES_HUB)} เข้าไลน์</button>`);
-        document.getElementById('lsbtn').onclick = () => lsOpen(s); }
+      bindSearch();      // ปุ่มส่งผลงานเข้าไลน์ (4 ธ.ค. 2569 · เลือก AM / Hub / ทีม / รายคนได้ 24 ธ.ค. 2569) · Hub RM ขึ้นไป
+      const lc = canManage() ? lsChoices() : [];
+      if (lc.length) { hf.insertAdjacentHTML('beforeend', `<button class="lsbtn" id="lsbtn">📸 ส่งผลงาน ${esc(lc[0].k || 'ทุก AM')} เข้าไลน์</button>`);
+        document.getElementById('lsbtn').onclick = () => lsOpen(lsChoices()); }
     }
     const hset = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; };
     hset('gv', `<b class="gvn">${nf(s.mtd.apps)}</b><span class="gvt"> / ${nf(s.target)} เคส</span>`);
@@ -1283,18 +1284,18 @@ const pctTxt = (a, t) => t ? Math.round(a / t * 100) + '%' : '—';
 
 
 // คำนวณตัวเลขด้านบนใหม่ตามตัวกรอง AM / Hub / ทีม (ใช้ยอดรายทีม + รายวันรายทีมจากหลังบ้าน)
-function scoped(S) {
-  if (!S || S.scope === 'SELF' || (!SALES_AM && !SALES_HUB && !SALES_TEAM)) return S;
-  const teams = S.teams.filter(t => inFilter(t.code)), sum = k => teams.reduce((a, t) => a + (t[k] || 0), 0);
+function scoped(S, f = curF()) {
+  if (!S || S.scope === 'SELF' || (!f.am && !f.hub && !f.team)) return S;
+  const teams = S.teams.filter(t => inF(t.code, f)), sum = k => teams.reduce((a, t) => a + (t[k] || 0), 0);
   const byDay = {};
-  (S.td || []).forEach(([d, c, i, a, o]) => { if (!inFilter(c)) return; const x = byDay[d] = byDay[d] || [d, 0, 0, 0]; x[1] += i; x[2] += a; x[3] += o; });
+  (S.td || []).forEach(([d, c, i, a, o]) => { if (!inF(c, f)) return; const x = byDay[d] = byDay[d] || [d, 0, 0, 0]; x[1] += i; x[2] += a; x[3] += o; });
   return Object.assign({}, S, {
     teams, target: teams.filter(t => t.apps > 0).length * teamT(S),
     mtd: { apps: sum('apps'), amt: sum('amt'), ios: sum('ios'), android: sum('android'), other: sum('other'), emp: sum('emp'), dlr: sum('dlr'), mo: sum('mo'), ins: sum('ins'), staffN: sum('staffN') },
     today: { apps: sum('today'), amt: sum('tamt') },
     prevMtd: S.prevMtd ? { apps: sum('prev') } : undefined,
     daily: S.td ? Object.keys(byDay).sort().map(d => byDay[d]) : S.daily,
-    scope: [SALES_AM, SALES_HUB, SALES_TEAM].filter(Boolean).join(' · ') + ` (${teams.length} ทีม)`
+    scope: [f.am, f.hub, f.team].filter(Boolean).join(' · ') + ` (${teams.length} ทีม)`
   });
 }
 function viewSales() {
@@ -1586,8 +1587,10 @@ const canManage = () => RANK[topScope()] >= RANK.HUB;
 const qMatch = (...xs) => !SALES_Q || xs.some(x => String(x || '').toLowerCase().includes(SALES_Q.toLowerCase()));
 const teamOf = code => (SALES.teams || []).find(t => t.code === code) || {};
 // ผ่านตัวกรอง AM / HUB / ทีม หรือไม่
-const inFilter = code => { const t = teamOf(code);
-  return (!SALES_TEAM || code === SALES_TEAM) && (!SALES_AM || t.am === SALES_AM) && (!SALES_HUB || t.hub === SALES_HUB); };
+const curF = () => ({ am: SALES_AM, hub: SALES_HUB, team: SALES_TEAM });
+const inF = (code, f) => { const t = teamOf(code);
+  return (!f.team || code === f.team) && (!f.am || t.am === f.am) && (!f.hub || t.hub === f.hub); };
+const inFilter = code => inF(code, curF());
 const SORTS = { apps: ['สะสมมากสุด', x => x.apps], today: ['วันล่าสุดมากสุด', x => x.today], ios: ['iOS มากสุด', x => x.ios],
   android: ['Android มากสุด', x => x.android], iosPct: ['% iOS สูงสุด', x => x.apps ? x.ios / x.apps : 0], andPct: ['% Android สูงสุด', x => x.apps ? x.android / x.apps : 0] };
 const sortBy = list => list.slice().sort((a, b) => SORTS[SALES_SORT][1](b) - SORTS[SALES_SORT][1](a));
@@ -1810,7 +1813,8 @@ async function loadAlerts() {
 }
 
 /* ---------- ส่งผลงานเข้าไลน์ (คุณปุ้ยสั่ง 4 ธ.ค. 2569) ----------
- * หน้าแรก กรองถึง Hub หรือทีม → ปุ่มเขียว → หน้าต่าง 2 แท็บ: รูปการ์ดผลงาน (html2canvas) + ข้อความร่างเรียกชื่อเล่น
+ * หน้าแรก ปุ่มเขียวใต้ตัวกรอง → หน้าต่าง 2 แท็บ: รูปการ์ดผลงาน (html2canvas) + ข้อความร่างเรียกชื่อเล่น
+ * ช่อง "ผลงานของ" เลือกได้ AM / Hub / ทีม / รายคน แบบเดียวกับใบติดตามหนี้ (คุณปุ้ยสั่ง 24 ธ.ค. 2569) · เริ่มที่ระดับที่กรองอยู่
  * ชื่อเล่นมาจาก staffList (Hub RM ขึ้นไปเรียกได้) · ไม่มีชื่อเล่นใช้ชื่อต้นแทน
  * ข้อความเลือกตาม 4 กรณี: Forecast (ขาด/เกินเป้าตามวัน) × เติบโตจากเดือนก่อน (บวก/ลบ) */
 const lsFirst = n => String(n || '').replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/, '').split(/\s+/)[0];
@@ -1826,18 +1830,18 @@ function lsCalc(apps, target, prev, day, dim) {
   return { paceT, gap: apps - paceT, gr: prev ? Math.round((apps - prev) / prev * 100) : null };
 }
 const lsSign = v => (v >= 0 ? '+' : '−') + nf(Math.abs(v));
-function lsMsg(o) {   // o: { tag, nick, gap, gr, rows:[{code, nick, gap, gr}] }
-  const call = o.nick ? `@${o.tag} ${o.nick} ${o.nick}` : `@${o.tag}`;
+function lsMsg(o) {   // o: { tag, nick, gap, gr, rows:[{code, nick, gap, gr}], call, unit, extra }
+  const call = o.call ? o.call : o.nick ? `@${o.tag} ${o.nick} ${o.nick}` : `@${o.tag}`;
   const g = o.gap, gr = o.gr, grT = gr == null ? '' : gr >= 0 ? `เติบโต ${gr}% จากเดือนก่อน` : `ติดลบ ${Math.abs(gr)}% จากเดือนก่อน`;
   let line;
   if (g < 0 && (gr == null || gr < 0)) line = `ตัวเลขหลุดจาก Forecast ${nf(-g)} เคส${gr != null ? ' และ' + grT : ''} เร่งตัวเลขด่วนครับ`;
   else if (g >= 0 && gr != null && gr < 0) line = `ตัวเลขผ่าน Forecast ก็จริง (+${nf(g)} เคส) แต่ไม่เติบโต แถม${grT} หาสาเหตุด่วนครับ`;
   else if (g < 0) line = `ตัวเลข${grT} ถือว่าเป็นเทรนที่ดี แต่ยังขาด Forecast ${nf(-g)} เคส ฝากเร่งให้เต็มที่ครับ`;
-  else line = `ตัวเลขผ่าน Forecast +${nf(g)} เคส${gr != null ? ' และ' + grT : ''} เยี่ยมมากครับ รักษาระดับนี้ไว้นะครับ`;
-  let t = `${call} ${line}`;
+  else line = `ตัวเลขผ่าน Forecast ${g ? `+${nf(g)} เคส` : 'พอดี'}${gr != null ? ' และ' + grT : ''} เยี่ยมมากครับ รักษาระดับนี้ไว้นะครับ`;
+  let t = `${call} ${line}${o.extra ? '\n' + o.extra : ''}`;
   const bad = (o.rows || []).filter(r => r.gap < 0 || (r.gr != null && r.gr < 0))
     .sort((a, b) => (a.gap < 0 ? a.gap : 0) + (a.gr || 0) / 10 - ((b.gap < 0 ? b.gap : 0) + (b.gr || 0) / 10));
-  if (bad.length) t += '\n\nทีมที่ต้องดู\n' + bad.map(r => `• ${r.code}${r.nick ? ' @' + r.nick : ''} ` +
+  if (bad.length) t += `\n\n${o.unit ? o.unit + ' ' : 'ทีม'}ที่ต้องดู\n` + bad.map(r => `• ${r.code}${r.nick ? ' @' + r.nick : ''} ` +
     [r.gap < 0 ? `ขาด Forecast ${nf(-r.gap)} เคส` : '', r.gr != null && r.gr < 0 ? `ติดลบ ${Math.abs(r.gr)}%` : ''].filter(Boolean).join(' · ')).join('\n');
   const good = (o.rows || []).filter(r => r.gap >= 0 && r.gr != null && r.gr >= 0);
   if (good.length && o.rows.length > 1) t += '\n\n👏 ' + good.map(r => `${r.code}${r.nick ? ' @' + r.nick : ''}`).join(' · ') + ' ผ่าน Forecast และเติบโต';
@@ -1871,6 +1875,11 @@ function lsSheet(o) {   // o: { title, alt, file, pick }
 }
 async function lsFinish(name, bg) {
   const run = ++LS_RUN;
+  document.getElementById('lscp').onclick = async () => {
+    const ta = document.getElementById('lstx');
+    try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); }
+    toast('คัดลอกข้อความแล้ว ไปวางในไลน์ได้เลย');
+  };
   const st = document.getElementById('lsst');
   try {
     if (!window.html2canvas) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
@@ -1880,48 +1889,104 @@ async function lsFinish(name, bg) {
     const url = cv.toDataURL('image/png'), img = document.getElementById('lsimg');
     img.src = url; document.getElementById('lsdl').href = url;
     st.textContent = 'กดค้างที่รูปเพื่อบันทึกหรือส่งต่อได้ด้วย';
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), file = new File([blob], `${name}.png`, { type: 'image/png' });
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if (run !== LS_RUN) return;
+    const file = new File([blob], `${name}.png`, { type: 'image/png' });
     const sh = document.getElementById('lsshare');
     if (navigator.canShare && navigator.canShare({ files: [file] })) sh.onclick = () => navigator.share({ files: [file] }).catch(() => {});
     else sh.onclick = () => toast('เครื่องนี้แชร์รูปตรงไม่ได้ กดค้างที่รูปเพื่อบันทึก หรือกด "บันทึกรูป"');
-  } catch (e) { st.textContent = 'สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง หรือแคปหน้าจอแทน'; }
-  document.getElementById('lscp').onclick = async () => {
-    const ta = document.getElementById('lstx');
-    try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); }
-    toast('คัดลอกข้อความแล้ว ไปวางในไลน์ได้เลย');
+  } catch (e) { if (run === LS_RUN) st.textContent = 'สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้ง หรือแคปหน้าจอแทน'; }
+}
+// ตัวเลือกในช่อง "ผลงานของ": เฉพาะระดับที่ผู้ใช้เห็นครบ ตามตัวกรองหน้าแรก (ตัวแรก = ระดับที่กรองอยู่)
+function lsChoices() {
+  const S = SALES, top = topScope(), mine = (ME.roles.find(r => r.scope === 'AM') || {}).am;
+  // ผอ. ที่ดูแล AM ใด AM หนึ่งด้วย: ยังไม่กรอง = เริ่มที่ AM ของตัวเอง (เหมือนการ์ดติดตามหนี้)
+  const f = { am: SALES_AM || (!SALES_HUB && !SALES_TEAM && top === 'ALL' && mine) || '', hub: SALES_HUB, team: SALES_TEAM };
+  const T = (S.teams || []).filter(t => inF(t.code, f)), uniq = k => [...new Set(T.map(t => t[k]).filter(Boolean))].sort(), ams = uniq('am');
+  if (!T.length) return [];
+  const C = [];
+  if (!f.hub && !f.team && RANK[top] >= RANK.AM) {
+    if (ams.length > 1) C.push({ t: 'all', k: '', l: 'ทุก AM', f: {} });
+    ams.forEach(k => C.push({ t: 'am', k, l: k + ' ทั้งหมด', f: { am: k } }));
+  }
+  if (!f.team && RANK[top] >= RANK.HUB) uniq('hub').forEach(k => C.push({ t: 'hub', k, l: 'Hub ' + k, f: { am: f.am, hub: k } }));
+  uniq('code').forEach(k => C.push({ t: 'team', k, l: 'ทีม ' + k, f: { team: k } }));
+  // รายคน: ต่ำกว่าเป้าตามวันขึ้นก่อน (ขาดมากสุดก่อน) · คนที่ยังไม่มีเคสเดือนนี้มาจาก idle
+  const d = lsDays(S), codes = new Set(uniq('code')), seen = {}, P = [];
+  [...(S.staff || []), ...(S.idle || []).map(x => ({ name: x.name, team: x.team, apps: 0, today: 0, ios: 0, android: 0, other: 0 }))].forEach(x => {
+    const id = x.name + '|' + x.team; if (!codes.has(x.team) || seen[id]) return; seen[id] = 1;
+    P.push({ t: 'staff', k: x.name, x, gap: lsCalc(x.apps, 30, 0, d.day, d.dim).gap });
+  });
+  P.sort((a, b) => a.gap - b.gap || a.x.team.localeCompare(b.x.team)).forEach(p => C.push({ ...p, g: p.gap < 0 ? 'พนักงานต่ำกว่าเป้าตามวัน' : 'พนักงานถึงเป้าตามวัน',
+    l: `${p.k} · ${p.x.team} (${p.gap < 0 ? 'ขาด ' + nf(-p.gap) : nf(p.x.apps) + ' เคส'})` }));
+  return C;
+}
+const lsDays = s => ({ day: +String(s.latest || '').slice(8) || 1, dim: new Date(+s.month.slice(0, 4), +s.month.slice(5, 7), 0).getDate() });
+async function lsOpen(C) {
+  const opt = (c, i) => `<option value="${i}">${esc(c.l)}</option>`, grp = g => { const a = C.map((c, i) => c.g === g ? opt(c, i) : '').join(''); return a && `<optgroup label="${g}">${a}</optgroup>`; };
+  lsSheet({ title: 'ส่งผลงานเข้าไลน์', alt: 'รูปผลงาน', file: 'ผลงาน',
+    pick: `<label class="odl-p" for="lssel">ผลงานของ<select id="lssel">${C.map((c, i) => c.g ? '' : opt(c, i)).join('')}${grp('พนักงานต่ำกว่าเป้าตามวัน')}${grp('พนักงานถึงเป้าตามวัน')}</select></label>` });
+  const $i = id => document.getElementById(id), sel = $i('lssel'), S = SALES;
+  let run = 0;
+  const draw = async () => {
+    const me = ++run, c = C[+sel.value]; LS_RUN++;   // ยกเลิกรูปของรายการก่อนหน้าที่ยังสร้างไม่เสร็จ
+    $i('lsimg').removeAttribute('src'); $i('lsdl').removeAttribute('href'); $i('lsshare').onclick = null; $i('lstx').value = 'กำลังเตรียมข้อความ…'; $i('lsst').textContent = 'กำลังสร้างรูป…';
+    const roster = await lsRoster(); if (!sel.isConnected || me !== run) return;
+    const o = c.t === 'staff' ? lsStaffCard(S, c.x, roster) : lsGroupCard(S, c, roster), name = `ผลงาน-${String(c.k || 'ทุก AM').replace(/\s+/g, ' ')}`;
+    $i('lstx').value = o.msg; $i('lsimg').alt = 'รูปผลงาน ' + (c.k || 'ทุก AM'); $i('lsdl').download = name + '.png';
+    document.querySelectorAll('#lscard').forEach(x => x.remove());
+    document.body.insertAdjacentHTML('beforeend', o.html);
+    await lsFinish(name, '#F3F5F9');
+  };
+  sel.onchange = draw; await draw();
+}
+const lsTone = (v, g, a) => v >= g ? '#0B6B3A' : v >= a ? '#B86E00' : '#A01C34';
+const lsGrC = g => g == null ? '#5A6478' : g >= 0 ? '#0B6B3A' : g >= -10 ? '#B86E00' : '#A01C34';
+const lsGrT = g => g == null ? '—' : (g >= 0 ? '+' : '−') + Math.abs(g) + '%';
+// การ์ดรูป 1 ใบ: o = { title, sub, apps, target, paceT, gap, today, box2:{c,l,v,s}, tables, foot }
+function lsCardHtml(s, o) {
+  const { day, dim } = lsDays(s), now = new Date(), p = pct(o.apps, o.target), paceP = pct(o.apps, o.paceT), dayT = o.target / dim;
+  const wd = now.toLocaleDateString('th-TH', { weekday: 'short' }), mo = now.toLocaleDateString('th-TH', { month: 'short' });
+  return `<div id="lscard" aria-hidden="true">
+    <div class="h"><div class="hl"><div class="cal"><i style="background:${DAY_COLOR[now.getDay()][0]};color:${DAY_COLOR[now.getDay()][1]}">${esc(mo)}</i><b>${now.getDate()}</b><small>${esc(wd)}</small></div>
+      <div><h3>${esc(o.title)}</h3><p>${esc([o.sub, 'ข้อมูลถึง ' + thDay(s.latest)].filter(Boolean).join(' · '))}</p></div></div>
+      <div class="g"><div class="gg">${lsGauge(p, day / dim)}<b>${p}%</b></div>
+        <div class="gt"><small>ยอดสะสมเทียบเป้า</small><div class="v">${nf(o.apps)} <span>/ ${nf(o.target)} เคส</span></div><small>เป้าตามวัน ${Math.round(day / dim * 100)}% · ทำได้ ${paceP}%</small></div></div></div>
+    <div class="k"><div style="--c:${lsTone(paceP, 100, 80)}"><span>${o.gap < 0 ? 'ขาด Forecast (เคส)' : 'เกิน Forecast (เคส)'}</span><b>${lsSign(o.gap)}</b><small>${esc(thDay(s.latest).replace(/ \d{4}$/, ''))} ได้ ${nf(o.today)} · เป้า ${nf(Math.round(dayT))}/วัน</small></div>
+      <div style="--c:${o.box2.c}"><span>${o.box2.l}</span><b>${o.box2.v}</b><small>${o.box2.s}</small></div></div>
+    ${o.tables || ''}<div class="ft">Forecast = เป้าตามจำนวนวันที่ผ่านไป · ${o.foot} · SCAP ออฟฟิศ</div></div>`;
+}
+function lsTable(head, rows) {
+  return rows.length ? `<table><thead><tr><th>${head}</th><th>สะสม</th><th>เทียบ Forecast</th><th>เติบโต</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.code)}${r.nick ? ' · ' + esc(r.nick) : ''}</td><td>${nf(r.paceT + r.gap)}</td>
+      <td style="color:${r.gap >= 0 ? '#0B6B3A' : r.gap >= -r.paceT * .2 ? '#B86E00' : '#A01C34'}">${lsSign(r.gap)}</td><td style="color:${r.gr == null ? '#5A6478' : r.gr >= 0 ? '#0B6B3A' : '#A01C34'}">${lsGrT(r.gr)}</td></tr>`).join('')}</tbody></table>` : '';
+}
+// ทุก AM / AM / Hub / ทีม
+function lsGroupCard(S, c, roster) {
+  const { day, dim } = lsDays(S), s = scoped(S, c.f), calc = x => lsCalc(x.mtd.apps, x.target, x.prevMtd && x.prevMtd.apps, day, dim), tot = calc(s), tm = c.t === 'team' ? teamOf(c.k) : null;
+  const sum = (k, nick) => [...new Set(s.teams.map(t => t[k]).filter(Boolean))].map(v => ({ code: k === 'hub' ? 'Hub ' + v : v, nick: nick && nick(v), ...calc(scoped(S, { ...c.f, [k]: v })) })).sort((a, b) => a.gap - b.gap);
+  const nick = tm ? lsWho(roster, 'TM', '', c.k) : c.t === 'hub' ? lsWho(roster, 'HRM', c.k) : null;
+  const ams = c.t === 'all' ? sum('am') : [], hubs = c.t === 'all' || c.t === 'am' ? sum('hub', h => lsWho(roster, 'HRM', h)) : [];
+  const teams = c.t === 'am' || c.t === 'hub' ? s.teams.filter(t => t.target).map(t => ({ code: t.code, nick: lsWho(roster, 'TM', '', t.code), ...lsCalc(t.apps, t.target, t.prev, day, dim) })).sort((a, b) => a.gap - b.gap) : [];
+  const title = tm ? `ทีม ${c.k}${nick ? ' · TM ' + nick : ''}` : c.t === 'hub' ? `Hub ${c.k}${nick ? ' · Hub RM ' + nick : ''}` : `ผลงาน ${c.k || 'ทุก AM'}`;
+  const sub = tm ? [tm.name, tm.hub && 'Hub ' + tm.hub].filter(Boolean).join(' · ') : [c.t === 'hub' && (s.teams[0] || {}).am, hubs.length && `${hubs.length} Hub`, `${s.teams.length} ทีม`].filter(Boolean).join(' · ');
+  const big = c.t === 'all' || c.t === 'am';
+  return {
+    msg: lsMsg({ tag: tm ? `TM ${c.k}` : `Hub RM ${c.k}`, nick, call: big ? `ภาพรวม ${c.k || 'ทุก AM'}` : '', gap: tot.gap, gr: tot.gr, unit: big ? 'Hub' : '', rows: big ? hubs : teams }),
+    html: lsCardHtml(s, { title, sub, apps: s.mtd.apps, target: s.target, ...tot, today: s.today.apps,
+      box2: { c: lsGrC(tot.gr), l: 'เติบโตจากเดือนก่อน', v: lsGrT(tot.gr), s: s.prevMtd ? `เดือนก่อนวันที่ 1–${day} ได้ ${nf(s.prevMtd.apps)}` : 'รอข้อมูลเดือนก่อน' },
+      tables: lsTable('AM', ams) + lsTable('Hub (Hub RM)', hubs) + lsTable('ทีม (TM)', teams), foot: 'เติบโต = เทียบเดือนก่อนช่วงวันเดียวกัน' })
   };
 }
-async function lsOpen(s) {
-  const day = +String(s.latest || '').slice(8) || 1, dim = new Date(+s.month.slice(0, 4), +s.month.slice(5, 7), 0).getDate();
-  const isTeam = !!SALES_TEAM, code = SALES_TEAM || SALES_HUB, tm = isTeam ? teamOf(SALES_TEAM) : null;
-  const tot = lsCalc(s.mtd.apps, s.target, s.prevMtd && s.prevMtd.apps, day, dim);
-  const dayT = Math.round(s.target / dim), p = pct(s.mtd.apps, s.target), paceP = pct(s.mtd.apps, tot.paceT);
-  lsSheet({ title: `ส่งผลงาน ${code} เข้าไลน์`, alt: `รูปผลงาน ${code}`, file: `ผลงาน-${code}` });
-  // ชื่อเล่น + แถวรายทีม
-  const roster = await lsRoster();
-  const nick = isTeam ? lsWho(roster, 'TM', '', SALES_TEAM) : lsWho(roster, 'HRM', SALES_HUB);
-  const tag = isTeam ? `TM ${SALES_TEAM}` : `Hub RM ${SALES_HUB}`;
-  const rows = isTeam ? [] : s.teams.filter(t => t.target).map(t => ({ code: t.code, name: t.name, nick: lsWho(roster, 'TM', '', t.code), ...lsCalc(t.apps, t.target, t.prev, day, dim) }))
-    .sort((a, b) => a.gap - b.gap);
-  document.getElementById('lstx').value = lsMsg({ tag, nick, gap: tot.gap, gr: tot.gr, rows });
-  // การ์ดรูป
-  const now = new Date();
-  const wd = now.toLocaleDateString('th-TH', { weekday: 'short' }), mo = now.toLocaleDateString('th-TH', { month: 'short' });
-  const tone = (v, g, a) => v >= g ? '#0B6B3A' : v >= a ? '#B86E00' : '#A01C34';
-  const gc = tot.gr == null ? '#5A6478' : tot.gr >= 0 ? '#0B6B3A' : tot.gr >= -10 ? '#B86E00' : '#A01C34';
-  const title = isTeam ? `ทีม ${SALES_TEAM}${nick ? ' · TM ' + nick : ''}` : `Hub ${SALES_HUB}${nick ? ' · Hub RM ' + nick : ''}`;
-  const sub = isTeam ? [tm && tm.name, tm && tm.hub && 'Hub ' + tm.hub].filter(Boolean).join(' · ') : [SALES_AM, `${rows.length} ทีม`].filter(Boolean).join(' · ');
-  document.body.insertAdjacentHTML('beforeend', `<div id="lscard" aria-hidden="true">
-    <div class="h"><div class="hl"><div class="cal"><i style="background:${DAY_COLOR[now.getDay()][0]};color:${DAY_COLOR[now.getDay()][1]}">${esc(mo)}</i><b>${now.getDate()}</b><small>${esc(wd)}</small></div>
-      <div><h3>${esc(title)}</h3><p>${esc(sub)} · ข้อมูลถึง ${esc(thDay(s.latest))}</p></div></div>
-      <div class="g"><div class="gg">${lsGauge(p, day / dim)}<b>${p}%</b></div>
-        <div class="gt"><small>ยอดสะสมเทียบเป้า</small><div class="v">${nf(s.mtd.apps)} <span>/ ${nf(s.target)} เคส</span></div><small>เป้าตามวัน ${Math.round(day / dim * 100)}% · ทำได้ ${paceP}%</small></div></div></div>
-    <div class="k"><div style="--c:${tone(paceP, 100, 80)}"><span>${tot.gap < 0 ? 'ขาด Forecast (เคส)' : 'เกิน Forecast (เคส)'}</span><b>${lsSign(tot.gap)}</b><small>${esc(thDay(s.latest).replace(/ \d{4}$/, ''))} ได้ ${nf(s.today.apps)} · เป้า ${nf(dayT)}/วัน</small></div>
-      <div style="--c:${gc}"><span>เติบโตจากเดือนก่อน</span><b>${tot.gr == null ? '—' : (tot.gr >= 0 ? '+' : '−') + Math.abs(tot.gr) + '%'}</b><small>${s.prevMtd ? `เดือนก่อนวันที่ 1–${day} ได้ ${nf(s.prevMtd.apps)}` : 'รอข้อมูลเดือนก่อน'}</small></div></div>
-    ${rows.length ? `<table><thead><tr><th>ทีม (TM)</th><th>สะสม</th><th>เทียบ Forecast</th><th>เติบโต</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.code)}${r.nick ? ' · ' + esc(r.nick) : ''}</td><td>${nf(r.paceT + r.gap)}</td>
-      <td style="color:${r.gap >= 0 ? '#0B6B3A' : r.gap >= -r.paceT * .2 ? '#B86E00' : '#A01C34'}">${lsSign(r.gap)}</td><td style="color:${r.gr == null ? '#5A6478' : r.gr >= 0 ? '#0B6B3A' : '#A01C34'}">${r.gr == null ? '—' : (r.gr >= 0 ? '+' : '−') + Math.abs(r.gr) + '%'}</td></tr>`).join('')}</tbody></table>` : ''}
-    <div class="ft">Forecast = เป้าตามจำนวนวันที่ผ่านไป · เติบโต = เทียบเดือนก่อนช่วงวันเดียวกัน · SCAP ออฟฟิศ</div></div>`);
-  await lsFinish(`ผลงาน-${code}`, '#F3F5F9');
+// รายคน: เป้า 30 เคส/เดือน · หลังบ้านยังไม่ส่งยอดเดือนก่อนรายคน จึงบอกจำนวนที่ต้องทำต่อให้ถึงเป้าแทนการเติบโต
+function lsStaffCard(S, x, roster) {
+  const { day, dim } = lsDays(S), T = 30, k = lsCalc(x.apps, T, 0, day, dim), left = dim - day, need = Math.max(0, T - x.apps), tm = teamOf(x.team);
+  const nm = v => String(v || '').replace(/\s+/g, ' ').trim(), p = ((roster && roster.staff) || []).filter(r => nm(r.name) === nm(x.name)), w = p.find(r => r.team === x.team) || p[0];
+  const nick = (w && w.nick) || lsFirst(x.name), per = left ? (need / left).toFixed(1).replace(/\.0$/, '') : '';
+  const rest = !need ? 'ถึงเป้าเดือนนี้แล้ว' : left ? `เหลือ ${left} วัน เฉลี่ยวันละ ${per} เคส` : 'สิ้นเดือนแล้ว';
+  return {
+    msg: lsMsg({ call: `@${nick} (${x.team})`, gap: k.gap, gr: null, rows: [], extra: `ยอดสะสม ${nf(x.apps)} จากเป้า ${T} เคส${need ? ` ต้องทำอีก ${nf(need)} เคส` : ''} ${rest}` }),
+    html: lsCardHtml(S, { title: nm(x.name) + (w && w.nick ? ` (${w.nick})` : ''), sub: [`ทีม ${x.team}`, tm.hub && 'Hub ' + tm.hub].filter(Boolean).join(' · '), apps: x.apps, target: T, ...k, today: x.today || 0,
+      box2: { c: !need ? '#0B6B3A' : lsTone(pct(x.apps, k.paceT), 100, 80), l: `ต้องทำอีกให้ถึงเป้า ${T} เคส`, v: nf(need), s: rest }, foot: 'นับเฉพาะเคสที่บันทึกในชื่อพนักงาน' })
+  };
 }
 function viewRegister(lineName) {
   app.innerHTML = `<div class="card single"><h1>ลงทะเบียนครั้งแรก</h1>
