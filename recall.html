@@ -118,7 +118,7 @@ textarea{border:1px solid #BFC8D5;border-radius:8px;padding:10px 12px;font-size:
 .pick{gap:0;align-items:center;border-top:1px solid #E3E8F0;padding-left:16px}.pick>input{margin:0}.pick>.case,.list .pick .case{border-top:0;padding-left:12px}
 .r>button.r br{display:none}.r>button.r b{margin-right:12px}.gr{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.gr>small{grid-area:2/1}.gr>.b,.gr>.bs{grid-area:1/3/3/4!important;min-height:40px}.gr>.bs .b{min-height:40px;flex:none}
 }
-@media(min-width:1240px){.fb{grid-template-columns:minmax(0,2fr) repeat(auto-fit,minmax(96px,1fr))}}
+@media(min-width:1240px){.fb{display:flex;flex-wrap:wrap}.fb select{flex:1 1 0}.fb input{flex:2 1 0}.fb .fx{flex:0 0 100%}}
 </style>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
@@ -183,8 +183,10 @@ const mini=o=>Object.keys(S).slice(0,6).map(k=>`<i style="width:${o.tot?o[k]/o.t
 // ขอบเขต AM / Hub / ทีม: ofOwn = ตามทีมเจ้าของเคส (ยอดสำเร็จ) · ofWork = ตามทีมที่ลงมือทำ (เงิน การแบ่งงาน การตรวจ)
 const inOrg=(am,hb,tc)=>(!amv||am==amv)&&(!hub||hb==hub)&&(!team||tc==team),ofOwn=c=>inOrg(c.am,c.hub,c.teamCode),ofTo=(c,k)=>{const t=TM[k]||c;return inOrg(t.am,t.hub,k)},ofWork=c=>ofTo(c,work(c)),whub=c=>(TM[work(c)]||c).hub;
 const ZN={in:'ในพื้นที่ทีม',oth:'พื้นที่ทีมอื่น',out:'นอก AM1 และ AM2',dl:'ฝากทีมอื่นอยู่'},zone=c=>c.area=='OUT'?'out':c.area&&c.area!=c.teamCode?'oth':'in';
-const pass=c=>{const q=F.q.trim().toLowerCase();return(!F.st||(F.st=='none'?!c.x.emp&&!c.x.dele&&c.x.st!='done':ds(c)==F.st))&&(!F.emp||c.x.emp==F.emp)&&(!F.pri||G[F.pri][1](c))&&(!F.prov||c.prov==F.prov)&&(!F.amp||place(c)==F.amp)&&(!F.kind||kOf(c)==F.kind)&&(!F.zone||(F.zone=='dl'?!!c.x.dele:zone(c)==F.zone))&&(!q||[c.cust,c.id,c.serial,c.tel,c.app].some(v=>String(v||'').toLowerCase().includes(q)))};
-const fTxt=()=>[F.q&&`ค้นหา "${F.q}"`,F.prov,F.amp,F.kind&&KN[F.kind],F.pri&&G[F.pri][0],F.st&&(F.st=='none'?'ยังไม่มอบหมาย':S[F.st][0]),F.emp&&((C.find(c=>c.x.emp==F.emp)||{x:{}}).x.name||F.emp),F.zone&&ZN[F.zone]].filter(Boolean),noF=()=>Object.keys(F).forEach(k=>F[k]='');
+// เรื่องที่ต้องจัดการก่อน: ใช้เงื่อนไขเดียวกันทั้งตอนนับบนหน้าแรกและตอนกรองรายชื่อ
+const SP={none:['ยังไม่มอบหมาย',c=>!c.x.emp&&!c.x.dele&&c.x.st!='done'],late:['นัดเลยเวลา',c=>c.x.st=='appt'&&c.x.appt<nowL()],code:['รอรหัสเกิน 1 ชม.',c=>c.x.st=='doing'&&c.x.p==2&&Date.now()-Date.parse(c.x.ts)>36e5],norc:['รีสโตร์ไม่มีใบเสร็จ',c=>!!c.x.sub&&c.x.sub.restore>0&&!c.x.sub.rc&&['wait','done'].includes(c.x.st)]};
+const pass=c=>{const q=F.q.trim().toLowerCase();return(!F.st||(SP[F.st]?SP[F.st][1](c):ds(c)==F.st))&&(!F.emp||(c.x.emp||(c.x.sub&&c.x.sub.emp))==F.emp)&&(!F.pri||G[F.pri][1](c))&&(!F.prov||c.prov==F.prov)&&(!F.amp||place(c)==F.amp)&&(!F.kind||kOf(c)==F.kind)&&(!F.zone||(F.zone=='dl'?!!c.x.dele:zone(c)==F.zone))&&(!q||[c.cust,c.id,c.serial,c.tel,c.app].some(v=>String(v||'').toLowerCase().includes(q)))};
+const fTxt=()=>[F.q&&`ค้นหา "${F.q}"`,F.prov,F.amp,F.kind&&KN[F.kind],F.pri&&G[F.pri][0],F.st&&(SP[F.st]||S[F.st])[0],F.emp&&((C.find(c=>c.x.emp==F.emp)||{x:{}}).x.name||F.emp),F.zone&&ZN[F.zone]].filter(Boolean),noF=()=>Object.keys(F).forEach(k=>F[k]='');
 const inAm=c=>!amv||c.am==amv,ams=()=>[...new Set(C.filter(own).map(c=>c.am))].sort(),amN=()=>amv||ams().join(' '),hubsOf=()=>[...new Set(C.filter(c=>own(c)&&inAm(c)).map(c=>c.hub))].sort();
 const scopeO=()=>C.filter(c=>own(c)&&ofOwn(c)),scope=()=>scopeO().filter(pass);
 const who=()=>whoO()+(fTxt().length?' · กรอง '+fTxt().join(' · '):''),whoO=()=>team?'ทีม '+tn(team):hub?'Hub '+hub:D.me.top=='TEAM'?'ทีม '+D.me.teams.map(tn).join(' · '):D.me.top=='HUB'?'Hub '+D.me.hubs.join(' '):`${amN()} ทั้งหมด ${hubsOf().join(' ')}`;
@@ -200,7 +202,7 @@ function fbar(m){
  const hubs=hubsOf(),tms=[...new Set(C.filter(c=>own(c)&&inAm(c)&&(!hub||c.hub==hub)).map(c=>c.teamCode))].sort(),pv=cnt(B,c=>c.prov),am=cnt(B.filter(c=>!F.prov||c.prov==F.prov),place),kd=cnt(B,kOf),zn=cnt(B,zone),dl=B.filter(c=>c.x.dele).length;if(dl)zn.dl=dl;
  const sl=(id,name,all,v,O)=>`<select id="${id}" aria-label="${name}" class="${v?'on':''}">${opt('',all,v)}${O.map(o=>opt(o[0],o[1],v)).join('')}</select>`,t=fTxt();
  e.innerHTML=(A.length>1?`<div class="pills" role="group" aria-label="เลือก AM">${[['','ทุก AM'],...A.map(a=>[a,a])].map(a=>`<button data-am1="${a[0]}" aria-pressed="${amv==a[0]}">${a[1]}</button>`).join('')}</div>`:'')+`<div class="fb" role="search" aria-label="ตัวกรอง"><input id="fq" value="${esc(F.q)}" placeholder="ค้นหาชื่อ เบอร์ เลขสัญญา Serial" aria-label="ค้นหา" autocomplete="off">
- ${hubs.length>1?sl('fh','Hub','Hub',hub,hubs.map(h=>[h,h])):''}${tms.length>1?sl('ft','ทีม','ทีม',team,tms.map(k=>[k,tn(k)])):''}${sl('fe','ผู้ทำ','ผู้ทำ',F.emp,Object.entries(ppl).sort((a,b)=>String(a[1]).localeCompare(b[1],'th')))}${sl('fs','สถานะ','สถานะ',F.st,[['none','ยังไม่มอบหมาย'],...Object.keys(S).map(k=>[k,S[k][0]])])}${sl('fk','งานที่ต้องทำ','งานที่ทำ',F.kind,['S','A','B'].map(k=>[k,`${KN[k]} (${fm(kd[k])})`]))}${sl('fp','ความเร่งด่วน','เร่งด่วน',F.pri,G.map((g,i)=>[i,g[0]]))}${sl('fv','จังหวัด','จังหวัด',F.prov,by_(pv).map(k=>[k,`${k} (${fm(pv[k])})`]))}${sl('fa','อำเภอ','อำเภอ',F.amp,by_(am).map(k=>[k,`${k} (${fm(am[k])})`]))}${sl('fz','พื้นที่','พื้นที่',F.zone,Object.keys(ZN).filter(k=>zn[k]).map(k=>[k,`${ZN[k]} (${fm(zn[k])})`]))}
+ ${hubs.length>1?sl('fh','Hub','Hub',hub,hubs.map(h=>[h,h])):''}${tms.length>1?sl('ft','ทีม','ทีม',team,tms.map(k=>[k,tn(k)])):''}${sl('fe','ผู้ทำ','ผู้ทำ',F.emp,Object.entries(ppl).sort((a,b)=>String(a[1]).localeCompare(b[1],'th')))}${sl('fs','สถานะ','สถานะ',F.st,[...Object.keys(SP).filter(k=>['none','late',F.st].includes(k)).map(k=>[k,SP[k][0]]),...Object.keys(S).map(k=>[k,S[k][0]])])}${sl('fk','งานที่ต้องทำ','งานที่ทำ',F.kind,['S','A','B'].map(k=>[k,`${KN[k]} (${fm(kd[k])})`]))}${sl('fp','ความเร่งด่วน','เร่งด่วน',F.pri,G.map((g,i)=>[i,g[0]]))}${sl('fv','จังหวัด','จังหวัด',F.prov,by_(pv).map(k=>[k,`${k} (${fm(pv[k])})`]))}${sl('fa','อำเภอ','อำเภอ',F.amp,by_(am).map(k=>[k,`${k} (${fm(am[k])})`]))}${sl('fz','พื้นที่','พื้นที่',F.zone,Object.keys(ZN).filter(k=>zn[k]).map(k=>[k,`${ZN[k]} (${fm(zn[k])})`]))}
  ${t.length||hub||team?`<div class="fx"><span>กรองอยู่ ${esc([hub,team&&tn(team),...t].filter(Boolean).join(' · '))}</span><button data-clr>ล้างตัวกรอง</button></div>`:''}</div>`;
  const ch=(i,fn)=>{if($(i))$(i).onchange=x=>{fn(x.target.value);drill=null;shown=PG();full=idl=false;if(pick)pick.clear();draw()}};
  ch('fh',v=>{hub=v;team='';gb=v?'team':''});ch('ft',v=>{team=v;gb=''});ch('fe',v=>F.emp=v);ch('fs',v=>F.st=v);ch('fk',v=>F.kind=v);ch('fp',v=>F.pri=v);ch('fv',v=>{F.prov=v;F.amp=''});ch('fa',v=>F.amp=v);ch('fz',v=>F.zone=v);
@@ -217,10 +219,10 @@ const lsH=(h,k)=>`<div class="list"><div class="lh${k?' k':''}" aria-hidden="tru
 // รายการยาว แสดง 10 แถวก่อน (จอคอม 5) กดดูทั้งหมดได้
 const lim=(k,L,f,n=PG()<60?5:10)=>(lm[k]?L:L.slice(0,n)).map(f).join('')+(L.length>n?`<button class="b f1" data-lim="${k}">${lm[k]?'แสดงน้อยลง':`ดูทั้งหมด ${fm(L.length)} รายการ`}</button>`:'');
 function vOver(){
- const L=scope(),o=agg(L),cuts=D.cfg.cuts,ri=rnd!=null&&cuts[rnd]?rnd:cuts.length-1,cut=cuts[ri],lo=ri?cuts[ri-1].at:'',past=Date.now()>=Date.parse(cut.at),done=L.filter(c=>c.x.st=='done'),dc=done.filter(c=>c.x.ok.ts>lo&&c.x.ok.ts<=cut.at),cum=done.filter(c=>c.x.ok.ts<=cut.at).length,t=day(Date.now()),now=nowL();
+ const L=scope(),o=agg(L),cuts=D.cfg.cuts,ri=rnd!=null&&cuts[rnd]?rnd:cuts.length-1,cut=cuts[ri],lo=ri?cuts[ri-1].at:'',past=Date.now()>=Date.parse(cut.at),done=L.filter(c=>c.x.st=='done'),dc=done.filter(c=>c.x.ok.ts>lo&&c.x.ok.ts<=cut.at),cum=done.filter(c=>c.x.ok.ts<=cut.at).length,t=day(Date.now());
  hero('Recall ลงระบบ MDM ใหม่',who(),o,[['เหลือ',fm(o.tot-o.done)],['สำเร็จวันนี้',fm(done.filter(c=>day(c.x.ok.ts)==t).length)]]);
- const none=L.filter(c=>!c.x.emp&&!c.x.dele&&c.x.st!='done').length,miss=L.filter(c=>c.x.st=='appt'&&c.x.appt<now).length,late=L.filter(c=>c.x.st=='wait').length,stuck=L.filter(c=>c.x.st=='doing'&&c.x.p==2&&Date.now()-Date.parse(c.x.ts)>36e5).length,norc=L.filter(c=>c.x.sub&&c.x.sub.restore>0&&!c.x.sub.rc&&['wait','done'].includes(c.x.st)).length;
- const A=[[none,'ราย ยังไม่มอบหมายคนทำ','กดเพื่อแบ่งงาน','data-go="none"'],[late,'เคส รอตรวจ','ยังไม่นับว่าสำเร็จจนกว่าจะตรวจผ่าน','data-go="wait"'],[miss,'นัด เลยเวลาแล้วยังไม่อัปเดต','ให้น้องบันทึกผลหรือนัดใหม่','data-go="appt"'],[stuck,'เคส รอรหัสปลดล็อกเกิน 1 ชม.','เครื่องลูกค้าใช้ไม่ได้ระหว่างรอ','data-go="doing"'],[norc,'เคส เบิกรีสโตร์แต่ไม่มีใบเสร็จ','ตรวจก่อนส่งเบิก','']].filter(a=>a[0]);
+ const [none,miss,stuck,norc]=['none','late','code','norc'].map(k=>L.filter(SP[k][1]).length),late=o.wait;
+ const A=[[none,'ราย ยังไม่มอบหมายคนทำ','กดเพื่อแบ่งงาน','data-go="none"'],[late,'เคส รอตรวจ','ยังไม่นับว่าสำเร็จจนกว่าจะตรวจผ่าน','data-go="wait"'],[miss,'นัด เลยเวลาแล้วยังไม่อัปเดต','ให้น้องบันทึกผลหรือนัดใหม่','data-go="late"'],[stuck,'เคส รอรหัสปลดล็อกเกิน 1 ชม.','เครื่องลูกค้าใช้ไม่ได้ระหว่างรอ','data-go="code"'],[norc,'เคส เบิกรีสโตร์แต่ไม่มีใบเสร็จ','ตรวจก่อนส่งเบิก','data-go="norc"']].filter(a=>a[0]);
  const seiz=dc.filter(c=>c.x.sub.k=='S'),ins=dc.filter(c=>c.x.sub.k!='S'),wc=C.filter(c=>mgr(c)&&ofWork(c)&&pass(c)&&c.x.st=='done'&&c.x.ok.ts>lo&&c.x.ok.ts<=cut.at),wz=wc.filter(c=>c.x.sub.k=='S'),wi=wc.filter(c=>c.x.sub.k!='S'),s5=wz.filter(c=>c.x.sub.fee>D.cfg.fee),so=wz.filter(c=>c.x.sub.old),rs=wc.filter(c=>c.x.sub.restore>0),ic=wc.filter(c=>c.x.sub.icloud>0),all=sum(wc,money),dIn=wc.filter(c=>!(own(c)&&ofOwn(c))).length,dOut=dc.filter(c=>!(mgr(c)&&ofWork(c))).length;
  const fa=L.filter(c=>c.x.st=='fail'),W=D.cfg.why.map(w=>[w,fa.filter(c=>c.x.why==w).length]).filter(w=>w[1]).sort((a,b)=>b[1]-a[1]);
  const wide=!hub&&['ALL','AM'].includes(D.me.top),multi=wide&&!amv&&ams().length>1,grp=multi?ams().map(a=>[a,'',L.filter(c=>c.am==a)]).filter(g=>g[2].length):wide?[...new Set(L.map(c=>c.hub))].sort().map(h=>['Hub '+h,`data-hub="${h}"`,L.filter(c=>c.hub==h)]):!team&&!(D.me.top=='TEAM'&&D.me.teams.length<2)?[...new Set(L.map(c=>c.teamCode))].map(k=>[tn(k),`data-team="${k}"`,L.filter(c=>c.teamCode==k),TM[k]&&TM[k].tm]):null;
@@ -247,16 +249,18 @@ function vOver(){
  if($('wk'))$('wk').onchange=e=>{const v=e.target.value;if(v=='all'||v=='day')pd=v;else{pd='week';week=v}draw()};if($('rs'))$('rs').onchange=e=>{rnd=+e.target.value;draw()};
  if($('xl'))$('xl').onclick=()=>excel($('rnd').value)}
 function copy(t,ok){const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;($('dlg').open?$('dlg'):document.body).append(a);a.select();const r=document.execCommand('copy');a.remove();say(r?ok:'เบราว์เซอร์นี้ไม่ให้คัดลอก')};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>say(ok),old):old()}
-function filt(){return C.filter(c=>(own(c)&&ofOwn(c)||mgr(c)&&ofWork(c))&&pass(c))}
+// เปิดจากตัวเลขบนหน้าแรก (drill) ใช้ชุดเดียวกับที่นับ คือเคสของทีมเอง ไม่รวมเคสรับฝาก
+function filt(){return drill?scope():C.filter(c=>(own(c)&&ofOwn(c)||mgr(c)&&ofWork(c))&&pass(c))}
 const opt=(v,t,s)=>`<option value="${esc(v)}" ${String(v)==String(s)?'selected':''}>${esc(t)}</option>`;
 function vList(){
  const L=filt(),o=agg(L);if(pick)[...pick].forEach(k=>{if(!by[k])pick.delete(k)});
- hero('แบ่งงานและรายชื่อเคส',who(),o,[['ยังไม่มอบหมาย',fm(L.filter(c=>!c.x.emp&&!c.x.dele&&c.x.st!='done').length)]]);
+ hero('แบ่งงานและรายชื่อเคส',who(),o,[['ยังไม่มอบหมาย',fm(L.filter(SP.none[1]).length)]]);
  $('main').innerHTML=`<div class="bs">${pick?`<button class="b" data-all>เลือกทั้งหมดที่กรองไว้ (${L.filter(sel).length})</button><button class="b" data-nopick>เลิกเลือก</button>`:'<button class="b n" data-pick>เลือกเคสเพื่อแบ่งงาน</button>'}</div>
  ${L.length?lsH(L.slice(0,shown).map(c=>pick?`<div class="pick"><input type="checkbox" data-ck="${esc(c.id)}" aria-label="เลือก ${esc(c.cust)}" ${pick.has(c.id)?'checked':''} ${sel(c)?'':'disabled'}>${card(c,pick.has(c.id))}</div>`:card(c)).join(''),!!pick):'<p>ไม่มีเคสตามตัวกรองนี้</p>'}
  ${L.length>shown?`<button class="b" data-more>แสดงเพิ่ม (เหลือ ${fm(L.length-shown)})</button>`:''}${pick&&pick.size?`<div class="sbar"><b>เลือกแล้ว ${pick.size} เคส</b><button class="b p" data-assign>มอบหมายให้…</button><button class="b" data-dele>ฝากทีมอื่น…</button></div>`:''}`;}
 const sel=c=>mgr(c)&&!['wait','done'].includes(c.x.st)&&!(c.x.dele&&c.x.dele.st=='ask');
-function vCheck(){const L=C.filter(c=>can(c)&&ofWork(c)&&pass(c)).sort((a,b)=>a.x.sub.ts<b.x.sub.ts?-1:1),x=C.filter(c=>mgr(c)&&ofWork(c)&&pass(c)&&c.x.st=='wait'&&c.x.sub.emp==D.me.emp);hero('รอคุณตรวจ',who(),agg(scope()),[['รอตรวจ',fm(L.length),'เคส']]);
+const ckL=()=>C.filter(c=>can(c)&&ofWork(c)&&pass(c));
+function vCheck(){const L=ckL().sort((a,b)=>a.x.sub.ts<b.x.sub.ts?-1:1),x=C.filter(c=>mgr(c)&&ofWork(c)&&pass(c)&&c.x.st=='wait'&&c.x.sub.emp==D.me.emp);hero('รอคุณตรวจ',who(),agg(scope()),[['รอตรวจ',fm(L.length),'เคส']]);
  $('main').innerHTML=`${x.length?`<p class="note">มีงานที่คุณทำเอง ${x.length} เคส ต้องให้หัวหน้าของคุณเป็นผู้ตรวจ</p>`:''}${L.length?lsH(L.map(c=>card(c)).join('')):(C.some(can)?`<section><h2>ไม่มีเคสรอตรวจตามตัวกรองนี้</h2><p>นอกตัวกรองนี้ยังมีรอตรวจ ${C.filter(can).length} เคส</p><button class="b n" data-clr>ล้างตัวกรอง</button></section>`:'<section><h2>ตรวจครบแล้ว</h2><p>ไม่มีเคสรอตรวจ</p></section>')}`}
 function vMine(){
  const M=C.filter(mine),o=agg(M),dn=M.filter(c=>c.x.st=='done'&&payee(c.x.sub)==D.me.emp),wt=M.filter(c=>c.x.st=='wait'&&payee(c.x.sub)==D.me.emp),t=nowL().slice(0,10),f=vMine.f||'all',ad=l=>sum(l,c=>(c.x.sub.restore||0)+(c.x.sub.icloud||0));
@@ -432,7 +436,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if('am1' in d){amv=d.am1;hub=team='';gb='';full=idl=false;shown=PG();if(pick)pick.clear();draw();top()}
  else if(d.f){vMine.f=d.f;draw()}else if(d.hub){hub=d.hub;team='';draw();top()}else if(d.team){team=d.team;draw();top()}
  else if('back' in d){if(team)team='';else hub='';gb=hub?'team':'';draw()}
- else if(d.go){if(d.go=='wait'&&C.some(can)){tab='ck'}else{tab='li';drill={st:F.st};F.st=d.go;if(d.go=='none')pick=new Set}shown=PG();draw();top()}
+ else if(d.go){if(d.go=='wait'&&F.st!='wait'&&ckL().length&&ckL().length==scope().filter(c=>c.x.st=='wait').length){tab='ck'}else{tab='li';drill={st:F.st};F.st=d.go;if(d.go=='none')pick=new Set}shown=PG();draw();top()}
  else if(d.emp){tab='li';drill={emp:F.emp};F.emp=d.emp;draw();top()}
  else if('clr' in d){noF();drill=null;amv=hub=team='';gb='';shown=PG();full=idl=false;if(pick)pick.clear();draw()}
  else if('pick' in d){pick=new Set;draw()}else if('nopick' in d){pick=null;draw()}else if('all' in d){const L=filt().filter(sel);L.slice(0,600).forEach(c=>pick.add(c.id));if(L.length>600)say('เลือกได้ครั้งละ 600 เคส');draw()}
