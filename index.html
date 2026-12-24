@@ -527,6 +527,7 @@ function viewLobby(me, profile) {
       ${canV2() ? `<button class="qk" id="qDash2"><i style="background:var(--red)">${ico('dash', 20)}</i><span><b>Dashboard V2</b><small>ภาพรวม · ทีม · พนักงาน · Incentive</small></span></button>` : ''}` : ''}
       <button class="qk" id="sum"><i style="background:var(--green)">${ico('sales', 20)}</i><span><b>สรุปยอดขาย</b><small>ทีม · พนักงาน · iOS / Android · ร้าน</small></span></button>
       ${deptState(DEPT_KEY.indexOf('od')) === 'open' ? `<button class="qk" id="qOD"><i style="background:var(--red)">${ico('od', 20)}</i><span><b>ติดตามหนี้</b><small>ลูกค้าค้างชำระ · บันทึกผล · นัดชำระ</small></span></button>` : ''}
+      ${canRecall() ? `<button class="qk" id="qRecall"><i style="background:var(--navy)">${ico('visit', 20)}</i><span><b>Recall MDM</b><small>ลงระบบ MDM ใหม่ · บันทึกผล · เบิกเงิน</small></span></button>` : ''}
       ${deptState(DEPT_KEY.indexOf('visit')) === 'open' ? `<button class="qk" id="qField"><i style="background:var(--green)">${ico('visit', 20)}</i><span><b>ปฏิทินลงพื้นที่</b><small>วางแผนเยี่ยมร้าน · เช็คอิน</small></span></button>` : ''}
       ${quickDocs().map(qkLink).join('')}
       <button class="qk more" id="qDocs"><i style="background:var(--navy)">${ico('docs', 20)}</i><span><b>เอกสารทั้งหมด</b><small>ค้นหาคู่มือ · สไลด์ · ราคา</small></span></button>
@@ -548,6 +549,7 @@ function viewLobby(me, profile) {
   const mg = document.getElementById('mgr'); if (mg) mg.onclick = () => viewStaff();
   const sm = document.getElementById('sum'); if (sm) sm.onclick = () => go('sales');
   const qo = document.getElementById('qOD'); if (qo) qo.onclick = () => go('od');   // ทางลัดเครื่องมือติดตามหนี้ (collection.html)
+  const qr = document.getElementById('qRecall'); if (qr) qr.onclick = () => go('recall');   // ทางลัดงาน Recall MDM (recall.html · AM2)
   const qf = document.getElementById('qField'); if (qf) qf.onclick = () => { toast('กำลังเปิดปฏิทิน…'); openField(qf); };   // ทางลัดปฏิทินลงพื้นที่ (TM ขึ้นไป) · toast เพราะมือถือซ่อนคำบรรยายใต้ปุ่ม
   document.getElementById('qDocs').onclick = () => go('docs'); bindRecent(app);
   const qd = document.getElementById('qDash'); if (qd) qd.onclick = () => openDash(qd);
@@ -977,6 +979,7 @@ function go(key) {
     viewLobby(ME, PROFILE);
     return openTravel();
   }
+  if (key === 'recall') { if (canRecall()) { location.href = 'recall.html'; return; } viewLobby(ME, PROFILE); return toast('Recall MDM เปิดเฉพาะทีม AM2'); }
   if (key === 'field') {   // ลิงก์ตรงจากเมนู LINE: เปิดปฏิทินลงพื้นที่เลย
     viewLobby(ME, PROFILE);
     if (topScope() === 'SELF') return toast('ปฏิทินลงพื้นที่ใช้ได้ตั้งแต่ระดับ TM ขึ้นไป');
@@ -1401,6 +1404,7 @@ let HF_OPEN = false;   // ตัวกรองหน้าแรก (มือ�
 // สไลด์กลุ่ม Hub (g: 'hub') เห็นเฉพาะ Hub RM ขึ้นไป (คุณปุ้ยสั่ง 12 พ.ย. 2569)
 const hubOk = t => t.g !== 'hub' || RANK[topScope()] >= RANK.HUB;
 const canV2 = () => RANK[topScope()] >= RANK.HUB;   // Dashboard V2: Hub RM ขึ้นไป (คุณปุ้ยสั่ง 12 พ.ย. 2569)
+const canRecall = () => ME.roles.some(r => r.scope === 'ALL' || r.am === 'AM2');   // งาน Recall MDM มีเฉพาะลูกค้า AM2
 const topScope = () => ME.roles.reduce((a, r) => RANK[r.scope] > RANK[a] ? r.scope : a, 'SELF');
 const canManage = () => RANK[topScope()] >= RANK.HUB;
 const qMatch = (...xs) => !SALES_Q || xs.some(x => String(x || '').toLowerCase().includes(SALES_Q.toLowerCase()));
