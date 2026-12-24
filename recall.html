@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Recall MDM · SCAP</title>
+<!-- งานลงพื้นที่ Recall ลงระบบ MDM ใหม่ · ไม่มีข้อมูลลูกค้าในไฟล์นี้ ข้อมูลมาจากหลังบ้านตามสิทธิ์เท่านั้น (od-master/src/Recall.gs) -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#1E3763;--red:#A01C34;--green:#0B6B3A;--blue:#3B74BF;--amber:#B87410;--gray:#C3CAD6;--ink:#121B2E;--sub:#3D4760;--muted:#5A6478;--line:#DCE1EA;--bg:#F3F5F9}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans Thai',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #7FA6DC;outline-offset:2px}
+.w{max-width:1180px;margin:0 auto;padding-inline:16px}
+.demo{background:#fff;padding-block:10px}
+.demo .w{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.demo p{margin:0;font-size:13px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;width:min(100%,430px)}
+.seg button{border:0;background:none;min-height:44px;font-size:14px;font-weight:600;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+header{background:#fff;border-bottom:4px solid var(--red);border-top:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:14px;min-height:60px}header img{height:28px;display:block}
+header span{font-size:13px;color:var(--muted);line-height:1.3}
+.hero{background:var(--navy);color:#fff;padding-block:22px 26px}
+.hero h1{font-size:20px;margin:0;font-weight:600}.hero .who{margin:2px 0 14px;color:#C6D1E8;font-size:14px}
+.big{display:flex;flex-wrap:wrap;gap:10px 36px;align-items:end}
+.big b{font:700 clamp(44px,9vw,68px)/1 Inter,sans-serif;display:block}.big b i{font:600 20px Inter;font-style:normal;color:#C6D1E8}
+.big small{font-size:14px;color:#C6D1E8}.big div+div b{font-size:clamp(28px,6vw,40px)}
+.st{display:flex;height:18px;border-radius:6px;overflow:hidden;gap:2px;margin:18px 0 10px;background:var(--navy)}.st i{display:block}.st i[style*="flex:0 "],.st i[style*="width:0%"]{display:none}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}.key b{font-family:Inter}
+main{padding-block:18px 60px;display:grid;gap:18px}
+.g2{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+@media(max-width:820px){.g2{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+section h2{margin:0 0 2px;font-size:18px;color:var(--navy)}section>p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;width:100%;border:0;border-top:1px solid #EBEEF4;background:none;text-align:left;font-size:15px}
+.r .n{font-family:Inter,'Noto Sans Thai';font-weight:600;white-space:nowrap}.r small{color:var(--muted);font-size:13px;grid-column:1/-1}
+.bar{grid-column:1/-1;height:9px;border-radius:5px;background:#E6EAF1;overflow:hidden;display:flex;gap:1px}.bar i{display:block}
+button.r:hover b{text-decoration:underline}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:1px 8px;background:#E9EDF4;color:var(--sub)}
+.tag.red{background:#F7E4E8;color:#8A152B}.tag.green{background:#E0F1E7;color:#0A5A31}.tag.blue{background:#E4EDF9;color:#24528F}.tag.amber{background:#FBEFD9;color:#7F4E06}
+.days{display:flex;align-items:end;gap:5px;height:130px;margin-top:8px}.days div{flex:1;text-align:center;font:600 13px Inter;color:var(--sub);display:flex;flex-direction:column;justify-content:end;height:100%}
+.days i{display:block;background:var(--green);border-radius:3px 3px 0 0;margin-top:2px}.days span{font:13px 'Noto Sans Thai';color:var(--muted);margin-top:3px}
+@media(max-width:480px){.days div:nth-child(odd) span{visibility:hidden}.days div{font-size:13px}.days{gap:3px}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;min-height:44px;padding:0 15px;font-size:14px;font-weight:600;color:var(--sub)}
+.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.case{border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px 15px;text-align:left;display:grid;gap:4px;align-content:start}
+.case:hover{border-color:var(--navy)}.case b{font-size:16px}.case small{font-size:14px;color:var(--sub)}.case .t{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+dialog{border:0;padding:0;width:min(100vw,560px);max-width:100vw;max-height:94dvh;border-radius:16px;color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(15,25,48,.6)}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100vw;border-radius:16px 16px 0 0}}
+.dh{position:sticky;top:0;z-index:1;background:var(--navy);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;align-items:start}.dh b{font-size:18px;display:block}.dh small{color:#C6D1E8;font-size:14px}
+.x{border:0;background:rgba(255,255,255,.15);color:#fff;width:44px;height:44px;border-radius:10px;font-size:20px;flex:none}
+.db{padding:14px 16px 22px;display:grid;gap:14px}.db h3{margin:0 0 4px;font-size:16px;color:var(--navy)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:15px}dt{color:var(--muted)}dd{margin:0}
+.step{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid #EBEEF4;background:none;text-align:left;padding:9px 0;min-height:48px;font-size:15px}
+.step i{width:28px;height:28px;border-radius:50%;border:2px solid var(--gray);display:grid;place-items:center;font:700 14px Inter;font-style:normal;color:var(--muted)}
+.step.ok i{background:var(--green);border-color:var(--green);color:#fff}.step.now{font-weight:600}.step.now i{border-color:var(--navy);color:var(--navy)}
+.b{border:0;border-radius:10px;min-height:48px;padding:0 18px;font-weight:600;background:#E8ECF2;color:var(--ink)}.b.p{background:var(--green);color:#fff}.b.n{background:var(--navy);color:#fff}.b.d{background:#fff;border:1px solid #D9A5B0;color:var(--red)}.b:disabled{opacity:.45;cursor:not-allowed}
+.bs{display:flex;flex-wrap:wrap;gap:8px}.bs .b{flex:1 1 140px}
+.f{display:grid;gap:4px;font-size:14px;font-weight:600}.f input,.f select{min-height:46px;border:1px solid #BFC8D5;border-radius:8px;padding:0 12px;font-size:16px;font-weight:400;background:#fff;width:100%}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;accent-color:var(--green);flex:none}
+.note{margin:0;font-size:14px;background:#FBEFD9;color:#6B4205;border-radius:8px;padding:9px 12px}.note.g{background:#E0F1E7;color:#0A5A31}
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ph button{border:1.5px dashed #AEB9CB;background:#F7F9FC;border-radius:10px;min-height:74px;font-size:14px;padding:8px}.ph button.ok{border:1.5px solid var(--green);background:#E0F1E7;color:#0A5A31;font-weight:600}
+#toast{position:fixed;inset:auto auto 20px 50%;margin:0;border:0;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:15px;width:max-content;max-width:92vw;z-index:9}#toast:empty{display:none}
+
+header .w{justify-content:space-between}header a{color:var(--navy);font-weight:600;font-size:14px;text-decoration:none;min-height:44px;display:flex;align-items:center;gap:8px}
+.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}.tabs .w{display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;background:none;min-height:50px;padding:0 13px;font-size:15px;font-weight:600;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap;flex:none}.tabs button[aria-selected=true]{color:var(--navy);border-color:var(--red)}
+.tabs em{font:700 12px Inter;background:var(--red);color:#fff;border-radius:9px;padding:1px 7px;margin-left:6px}
+.fl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.case{position:relative}.case.sel{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F5F8FD}
+.pick{display:flex;gap:10px;align-items:flex-start}.pick>input{width:24px;height:24px;margin-top:14px;accent-color:var(--navy);flex:none}.pick>.case{flex:1}
+.sbar{position:sticky;bottom:0;background:#fff;border:1px solid var(--navy);border-radius:12px 12px 0 0;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}.sbar b{flex:1 1 140px}
+.pv{position:relative;border:1.5px solid var(--green);border-radius:10px;overflow:hidden;background:#0b1220;min-height:120px;display:grid;place-items:center;color:#fff;font-size:13px;padding:0}.pv img{width:100%;max-height:220px;object-fit:contain;display:block}.pv span{position:absolute;left:0;right:0;bottom:0;background:rgba(15,25,48,.78);padding:4px 8px;font-size:13px;text-align:left}
+.up{border:1.5px dashed #AEB9CB;background:#F7F9FC;border-radius:10px;min-height:120px;font-size:14px;padding:8px;display:grid;place-items:center;text-align:center;cursor:pointer;color:var(--sub);font-weight:400}.up input{position:absolute;opacity:0;width:1px;height:1px}.up:focus-within{outline:3px solid #7FA6DC}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg3 button{border:1px solid var(--line);border-radius:10px;background:#fff;min-height:54px;font-size:14px;font-weight:600;color:var(--sub);padding:4px}.seg3 button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}.seg3.two{grid-template-columns:1fr 1fr}
+textarea{border:1px solid #BFC8D5;border-radius:8px;padding:10px 12px;font-size:16px;width:100%;min-height:70px;font-weight:400}
+#load{min-height:50vh;display:grid;place-items:center;text-align:center;padding:24px}#load p{max-width:340px;margin:0 auto 14px}
+#zoom{background:#000;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}#zoom img{width:100%;height:100%;object-fit:contain}
+.busy{pointer-events:none;opacity:.55}h1,h2,h3{text-wrap:balance}
+</style>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+</head>
+<body>
+<header><div class="w"><a href="./" aria-label="กลับออฟฟิศ"><img src="logo.png" alt="SCAP"><span>‹ ออฟฟิศ</span></a><button class="b" id="rf" style="min-height:44px">รีเฟรช</button></div></header>
+<div id="load"><p>กำลังโหลดข้อมูล…</p></div>
+<div id="app" hidden><div class="hero"><div class="w" id="hero"></div></div><nav class="tabs" id="tabs" aria-label="เมนู"><div class="w" role="tablist"></div></nav><main class="w" id="main"></main></div>
+<dialog id="dlg" aria-label="รายละเอียด"></dialog><dialog id="zoom" aria-label="ดูรูป"></dialog>
+<div id="toast" role="status" popover="manual"></div>
+<script>
+(() => {
+const LIFF_ID='2012282702-qtqjFxgj',API_URL='https://script.google.com/macros/s/AKfycbzo5FBSzCbaix26haBGUq4Wfdri3Uw18Do2gkq7ejjELYJzCkDN8KoaTbgthsrqUW2FVA/exec';
+const $=i=>document.getElementById(i),fm=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=t=>{const e=$('toast');e.textContent=t;try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){}clearTimeout(say.t);say.t=setTimeout(()=>{e.textContent='';try{e.hidePopover()}catch(x){}},3600)};   // popover = ขึ้นเหนือหน้าต่างเคส
+const tag=(t,c)=>`<span class="tag ${c||''}">${esc(t)}</span>`;
+const S={done:['สำเร็จ','#2F9A63','green'],wait:['รอหัวหน้าตรวจ','#5F97DD','blue'],doing:['กำลังทำ','#8FB8EC','blue'],appt:['นัดแล้ว','#E8B04B','amber'],fail:['ติดปัญหา','#D9596F','red'],new:['ยังไม่เริ่ม','#A9B4C7','']};
+const G=[['Priority 1 ยึดเครื่อง (ค้าง 3 งวดขึ้นไป)',c=>c.pri==1&&c.kind=='S'],['Priority 1 ลง MDM ใหม่ (ค้าง 1–2 งวด)',c=>c.pri==1&&c.kind!='S'],['Priority 3 เร่งก่อน',c=>c.pri==3&&/เร่งก่อน/.test(c.task)],['Priority 3 ติดตามเพิ่ม',c=>c.pri==3&&!/เร่งก่อน/.test(c.task)],['Priority 2 ผ่อนปกติ',c=>c.pri==2]];
+const tail=['ได้รหัสปลดล็อกแล้ว เข้าหน้าปกติ','ลบข้อมูลและการตั้งค่าอีกครั้ง เพื่อสแกนล็อกใหม่','อัปเดต iOS เป็นเวอร์ชันปัจจุบัน','ตรวจข้อความกำกับ เมนูลบเป็นสีจาง และเทสระบบในห้องไลน์ Recall'];
+const STEP={A:['นำเครื่องไป Restore (Flash) ที่ร้านหรือศูนย์','ติดหน้าล็อกขาว แจ้งเคสในห้องไลน์ Recall',...tail],B:['Back up ข้อมูลให้ลูกค้า','ลบข้อมูลและการตั้งค่า จนติดหน้าล็อกขาว แล้วแจ้งห้องไลน์ Recall',...tail],S:['นัดและพบลูกค้า','รับเครื่องคืนพร้อมหลักฐาน','ส่งเครื่องกลับบริษัท พร้อมเลขพัสดุ']};
+const KN={A:'ลงใหม่ เครื่องติดล็อก',B:'ลงใหม่ เครื่องปกติ',S:'ยึดเครื่อง'},KT={A:'amber',B:'',S:'red'};
+const PH={M:['รูปข้อความกำกับบนเครื่อง','รูปเมนูลบเป็นสีจาง'],S:['รูปเครื่องและใบรับคืน','รูปใบเสร็จพัสดุ']};
+let D=null,C=[],by={},TM={},tab='',hub='',team='',F={q:'',st:'',emp:'',pri:'',amp:''},pick=null,shown=60,draft={},cur='',busy=false;
+const th=ts=>ts?new Date(ts).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})+' น.':'';
+const day=ts=>new Date(new Date(ts).getTime()+7*36e5).toISOString().slice(0,10),nowL=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,16);
+const apt=a=>new Date(a+':00+07:00').toLocaleString('th-TH',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Bangkok'})+' น.';
+
+/* ---------- เชื่อมต่อ ---------- */
+const MSG={NO_ROLE:'บัญชีนี้ยังไม่มีสิทธิ์ใช้งาน กรุณาลงทะเบียนในออฟฟิศและรอหัวหน้าอนุมัติ',OFFICE_UNAVAILABLE:'ระบบออฟฟิศไม่ตอบสนอง ลองใหม่อีกครั้ง',UNKNOWN_ACTION:'ระบบกำลังอัปเดต ลองใหม่อีกครั้งใน 2-3 นาที'};
+function gate(t,b,fn){$('app').hidden=true;$('load').hidden=false;$('load').innerHTML=`<div><p>${esc(t)}</p>${b?`<button class="b n" id="gb">${esc(b)}</button>`:''}</div>`;if(b)$('gb').onclick=fn}
+function relogin(){try{liff.logout()}catch(e){}gate('การเข้าสู่ระบบหมดอายุ','เข้าสู่ระบบด้วย LINE อีกครั้ง',()=>liff.login({redirectUri:location.origin+location.pathname}));return new Promise(()=>{})}
+async function call(action,extra){
+ const k=liff.getDecodedIDToken&&liff.getDecodedIDToken();if(k&&k.exp*1000<Date.now()+60000)return relogin();
+ let j;try{const r=await fetch(API_URL,{method:'POST',body:JSON.stringify(Object.assign({action,idToken:liff.getIDToken()},extra||{}))});j=await r.json()}catch(e){throw new Error('เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}
+ if(!j.ok&&j.error=='INVALID_TOKEN')return relogin();if(!j.ok)throw new Error(MSG[j.error]||j.error);return j}
+async function load(){
+ D=await call('rcData');by={};TM={};D.teams.forEach(t=>TM[t.code]=t);
+ C=D.cases.map(r=>{const c={};D.head.forEach((h,i)=>c[h]=r[i]);c.id=String(c.contractNo);c.x=D.st[c.id]||{st:'new'};by[c.id]=c;return c});
+ if(!tab)tab=D.me.top=='SELF'?'me':'ov';$('load').hidden=true;$('app').hidden=false;draw()}
+async function act(a,ids,data,ok){
+ if(busy)return false;busy=true;document.body.classList.add('busy');say('กำลังบันทึก…');
+ try{const j=await call('rcAct',{act:a,contracts:ids,data:data||{}});Object.keys(j.st).forEach(k=>{if(by[k])by[k].x=j.st[k]});say(ok);return true}
+ catch(e){say(e.message);return false}finally{busy=false;document.body.classList.remove('busy');draw()}}
+
+/* ---------- ช่วยคำนวณ ---------- */
+const mine=c=>c.x.emp==D.me.emp||(c.x.sub&&c.x.sub.emp==D.me.emp),deleOk=c=>c.x.dele&&c.x.dele.st=='ok';
+const mgT=code=>D.me.top=='ALL'||D.me.top=='AM'||(TM[code]&&D.me.hubs.includes(TM[code].hub))||D.me.teams.includes(code);
+const own=c=>D.me.top!='SELF'&&mgT(c.teamCode),work=c=>deleOk(c)?c.x.dele.to:c.teamCode,mgr=c=>D.me.top!='SELF'&&mgT(work(c));
+const kOf=c=>(c.x.sub&&c.x.sub.k)||(draft[c.id]&&draft[c.id].k)||c.x.k||c.kind,fee=(c,k)=>k=='S'&&Number(c.od)>D.cfg.over?D.cfg.feeSeize:D.cfg.fee;
+const money=c=>c.x.sub?c.x.sub.fee+(c.x.sub.restore||0)+(c.x.sub.icloud||0):0,place=c=>[c.amp,c.prov].filter(Boolean).join(' ')||'ไม่มีที่อยู่',tn=code=>TM[code]?TM[code].name:code;
+const pay=c=>c.od?`ค้าง ${c.od} งวด`:c.odAmt?`ค้าง ${fm(c.odAmt)} บาท`:c.left?`เหลือ ${c.left} งวด`:c.cst||'',can=c=>mgr(c)&&c.x.st=='wait'&&c.x.sub.emp!=D.me.emp;
+function agg(L){const o={tot:L.length};for(const k in S)o[k]=0;L.forEach(c=>o[c.x.st]++);return o}
+const stack=o=>`<div class="st" role="img" aria-label="สัดส่วนสถานะ">${Object.keys(S).map(k=>`<i style="width:${o.tot?o[k]/o.tot*100:0}%;background:${S[k][1]}"></i>`).join('')}</div><div class="key">${Object.keys(S).map(k=>`<span><i style="background:${S[k][1]}"></i>${S[k][0]} <b>${fm(o[k])}</b></span>`).join('')}</div>`;
+const mini=o=>Object.keys(S).slice(0,5).map(k=>`<i style="width:${o.tot?o[k]/o.tot*100:0}%;background:${S[k][1]}"></i>`).join('');
+const scope=()=>C.filter(c=>own(c)&&(!hub||c.hub==hub)&&(!team||c.teamCode==team));
+const who=()=>team?'ทีม'+tn(team):hub?'Hub '+hub:D.me.top=='TEAM'?'ทีม'+D.me.teams.map(tn).join(' · '):D.me.top=='HUB'?'Hub '+D.me.hubs.join(' '):'AM2 ทั้งหมด H21 H22 H23';
+
+/* ---------- หน้าจอ ---------- */
+function draw(){
+ const m=D.me.top!='SELF',q=C.filter(can).length,my=C.filter(c=>c.x.emp==D.me.emp).length,ask=C.filter(c=>c.x.dele&&c.x.dele.st=='ask'&&TM[c.x.dele.to]&&mgT(c.x.dele.to)).length+(['ALL','AM'].includes(D.me.top)?C.filter(c=>c.x.dele&&c.x.dele.st=='am').length:0);
+ $('tabs').hidden=!m;$('tabs').firstElementChild.innerHTML=m?[['ov','ภาพรวม'],['li','แบ่งงาน / รายชื่อ'],['ck','รอตรวจ',q],['me','งานของฉัน',my],['dl','นอกพื้นที่ / ฝาก',ask]].map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${tab==t[0]}">${t[1]}${t[2]?`<em>${t[2]}</em>`:''}</button>`).join(''):'';
+ ({ov:vOver,li:vList,ck:vCheck,me:vMine,dl:vDele})[tab]()}
+const hero=(t,s,o,x)=>$('hero').innerHTML=`<h1>${esc(t)}</h1><p class="who">${esc(s)}</p><div class="big"><div><small>ทำสำเร็จแล้ว</small><b>${fm(o.done)}<i> / ${fm(o.tot)} ราย</i></b></div>${x.map(a=>`<div><small>${a[0]}</small><b>${a[1]}<i> ${a[2]||''}</i></b></div>`).join('')}</div>${stack(o)}`;
+function card(c,sel){const x=c.x,k=kOf(c);return`<button class="case ${sel?'sel':''}" data-case="${esc(c.id)}"><span class="t">${tag(KN[k],KT[k])}${tag(S[x.st][0],S[x.st][2])}</span><b>${esc(c.cust)}</b><small>${esc(place(c))} · ${esc(c.model)}</small><small>${esc(pay(c))}${x.st=='appt'?' · นัด '+esc(apt(x.appt)):x.st=='doing'?x.ret?' · หัวหน้าส่งกลับ: '+esc(x.ret):` · ทำถึงขั้น ${x.p||0} จาก ${STEP[k].length}`:x.st=='fail'?' · '+esc(x.why):x.sub?` · เบิก ${fm(money(c))} บาท`:''}</small>${D.me.top!='SELF'?`<small>${x.name?'ผู้ทำ: '+esc(x.name):'ยังไม่มอบหมาย'}${x.dele?' · ฝาก '+esc(x.dele.to=='AM'?'ให้ AM ประสาน':'ทีม'+tn(x.dele.to)):''}</small>`:''}</button>`}
+function vOver(){
+ const L=scope(),o=agg(L),cut=D.cfg.cuts[D.cfg.cuts.length-1],past=Date.now()>=Date.parse(cut.at),lim=past?cut.at:'9999',done=L.filter(c=>c.x.st=='done'),dc=done.filter(c=>c.x.ok.ts<=lim),t=day(Date.now()),now=nowL();
+ hero('Recall ลงระบบ MDM ใหม่',who(),o,[['เหลือ',fm(o.tot-o.done)],['วันนี้ผ่านตรวจ',fm(done.filter(c=>day(c.x.ok.ts)==t).length)]]);
+ const none=L.filter(c=>!c.x.emp&&!c.x.dele&&c.x.st!='done').length,miss=L.filter(c=>c.x.st=='appt'&&c.x.appt<now).length,late=L.filter(c=>c.x.st=='wait').length,stuck=L.filter(c=>c.x.st=='doing'&&c.x.p==2&&Date.now()-Date.parse(c.x.ts)>36e5).length,norc=L.filter(c=>c.x.sub&&c.x.sub.restore>0&&!c.x.sub.rc&&['wait','done'].includes(c.x.st)).length;
+ const A=[[none,'ราย ยังไม่มอบหมายคนทำ','กดเพื่อแบ่งงาน','data-go="none"'],[late,'เคส รอตรวจ','ยังไม่นับว่าสำเร็จจนกว่าจะตรวจผ่าน','data-go="wait"'],[miss,'นัด เลยเวลาแล้วยังไม่อัปเดต','ให้น้องบันทึกผลหรือนัดใหม่','data-go="appt"'],[stuck,'เคส รอรหัสปลดล็อกเกิน 1 ชม.','เครื่องลูกค้าใช้ไม่ได้ระหว่างรอ','data-go="doing"'],[norc,'เคส เบิกรีสโตร์แต่ไม่มีใบเสร็จ','ตรวจก่อนส่งเบิก','']].filter(a=>a[0]);
+ const seiz=dc.filter(c=>c.x.sub.k=='S'),s5=seiz.filter(c=>c.x.sub.fee>D.cfg.fee),ins=dc.filter(c=>c.x.sub.k!='S'),rs=dc.filter(c=>c.x.sub.restore>0),ic=dc.filter(c=>c.x.sub.icloud>0),fees=sum(dc,c=>c.x.sub.fee),all=sum(dc,money);
+ const fa=L.filter(c=>c.x.st=='fail'),W=D.cfg.why.map(w=>[w,fa.filter(c=>c.x.why==w).length]).filter(w=>w[1]).sort((a,b)=>b[1]-a[1]);
+ const wide=!hub&&['ALL','AM'].includes(D.me.top),grp=wide?[...new Set(L.map(c=>c.hub))].sort().map(h=>['Hub '+h,`data-hub="${h}"`,L.filter(c=>c.hub==h)]):!team&&!(D.me.top=='TEAM'&&D.me.teams.length<2)?[...new Set(L.map(c=>c.teamCode))].map(k=>[tn(k),`data-team="${k}"`,L.filter(c=>c.teamCode==k),TM[k]&&TM[k].tm]):null;
+ const P={};L.forEach(c=>{if(c.x.emp||c.x.sub){const e=(c.x.sub&&c.x.sub.emp)||c.x.emp;(P[e]=P[e]||{n:(c.x.sub&&c.x.sub.name)||c.x.name,L:[]}).L.push(c)}});
+ $('main').innerHTML=`${hub||team?'<div><button class="b" data-back>‹ ย้อนกลับ</button></div>':''}<div class="g2"><section><h2>ต้องจัดการก่อน</h2><p>เรื่องที่ทำให้งานค้าง</p>${A.map(a=>`<${a[3]?'button':'div'} class="r" ${a[3]}><span><b>${fm(a[0])}</b> ${a[1]}</span><span>${a[3]?'›':''}</span><small>${a[2]}</small></${a[3]?'button':'div'}>`).join('')||'<p>ไม่มีเรื่องค้าง</p>'}</section>
+ <section><h2>ความคืบหน้าตามความเร่งด่วน</h2><p>สำเร็จจากทั้งหมด</p>${G.map((g,i)=>{const l=L.filter(g[1]),d=l.filter(c=>c.x.st=='done').length;return l.length?`<div class="r"><span>${g[0]}</span><span class="n">${fm(d)} / ${fm(l.length)}</span><div class="bar"><i style="width:${d/l.length*100}%;background:${i?'var(--green)':'var(--red)'}"></i></div></div>`:''}).join('')}</section></div>
+ ${grp?`<section><h2>${wide?'เทียบ Hub':'เทียบทีม'}</h2><p>เรียงจากคืบหน้าน้อยไปมาก กดเพื่อดูข้างใน</p>${grp.map(g=>[...g,agg(g[2])]).sort((a,b)=>a.at(-1).done/a.at(-1).tot-b.at(-1).done/b.at(-1).tot).map(g=>{const o=g.at(-1);return`<button class="r" ${g[1]}><b>${esc(g[0])}</b><span class="n">${Math.round(o.done/o.tot*100)}%</span><div class="bar">${mini(o)}</div><small>สำเร็จ ${fm(o.done)} จาก ${fm(o.tot)} · เหลือ ${fm(o.tot-o.done)} · รอตรวจ ${o.wait} · ติดปัญหา ${o.fail}${g[1].includes('N2301')?' · กรวีร์ ดูแลแทน':g.length>4&&g[3]?' · TM '+esc(g[3]):''}</small></button>`}).join('')}</section>`:''}
+ <section><h2>รายคน</h2><p>เคสที่ได้รับมอบหมาย</p>${Object.entries(P).map(([e,p])=>[e,p.n,agg(p.L)]).sort((a,b)=>b[2].done-a[2].done).map(p=>`<button class="r" data-emp="${esc(p[0])}"><span>${esc(p[1])}</span><span class="n">${p[2].done} / ${p[2].tot}</span><div class="bar">${mini(p[2])}</div></button>`).join('')||'<p>ยังไม่ได้มอบหมาย ไปที่แท็บ แบ่งงาน / รายชื่อ</p>'}</section>
+ <div class="g2"><section><h2>รายงานตัดรอบ ${cut.n}</h2><p>${esc(cut.label)} นับเฉพาะงานที่ตรวจผ่านแล้ว</p><div class="r"><span>ลง MDM ใหม่สำเร็จ</span><span class="n">${fm(ins.length)}</span></div><div class="r"><span>ยึดเครื่องได้</span><span class="n">${fm(seiz.length)}</span></div><div class="r"><span>ไปแล้วแต่ทำไม่ได้</span><span class="n">${fm(o.fail)}</span></div><div class="r"><span>ส่งแล้ว รอตรวจ</span><span class="n">${fm(o.wait)}</span><small>${past?'ผ่านเวลาตัดรอบแล้ว ที่ตรวจหลังจากนี้นับรอบถัดไป':'ตรวจไม่ทันเวลา จะยกไปรอบถัดไป'}</small></div><button class="b n" id="rep" style="width:100%;margin-top:8px">คัดลอกรายงานส่งไลน์</button></section>
+ <section><h2>ทำไมยังทำไม่ได้</h2><p>เหตุผลของเคสติดปัญหา ${fa.length} ราย</p>${W.map(w=>`<div class="r"><span>${esc(w[0])}</span><span class="n">${w[1]}</span><div class="bar"><i style="width:${w[1]/fa.length*100}%;background:#D9596F"></i></div></div>`).join('')||'<p>ยังไม่มี</p>'}</section></div>
+ <section><h2>ยอดขอเบิก ${fm(all)} บาท</h2><p>นับเฉพาะเคสที่ตรวจผ่านแล้ว${past?' ภายในเวลาตัดรอบ '+cut.n:''}</p><div class="r"><span>ลง MDM ใหม่ ${ins.length} เคส × ${D.cfg.fee}</span><span class="n">${fm(sum(ins,c=>c.x.sub.fee))}</span></div><div class="r"><span>ยึดเครื่อง ค้างเกิน ${D.cfg.over} งวด ${s5.length} เครื่อง × ${D.cfg.feeSeize}</span><span class="n">${fm(sum(s5,c=>c.x.sub.fee))}</span></div><div class="r"><span>ยึดเครื่อง ค้างไม่เกิน ${D.cfg.over} งวด ${seiz.length-s5.length} เครื่อง × ${D.cfg.fee}</span><span class="n">${fm(sum(seiz,c=>c.x.sub.fee)-sum(s5,c=>c.x.sub.fee))}</span></div><div class="r"><span>ค่ารีสโตร์ตามใบเสร็จ ${rs.length} เครื่อง</span><span class="n">${fm(sum(rs,c=>c.x.sub.restore))}</span></div><div class="r"><span>ค่า iCloud ${ic.length} ราย</span><span class="n">${fm(sum(ic,c=>c.x.sub.icloud))}</span></div>
+ ${D.me.canExport?`<label class="f" style="margin:12px 0">ช่วงที่เบิก<select id="rnd">${D.cfg.cuts.map((c,i)=>`<option value="${i}">รอบ ${c.n} ตรวจผ่านถึง ${esc(c.label)}</option>`).join('')}<option value="after">หลังตัดรอบ ${cut.n}</option><option value="all">ทั้งหมดจนถึงตอนนี้</option></select></label><button class="b n" id="xl" style="width:100%">ดึงไฟล์ Excel ส่งสำนักงานใหญ่</button><p class="note" style="margin-top:8px">ไฟล์มีข้อมูลลูกค้าและเลขบัญชี แนะนำให้ดึงจากคอม และส่งเฉพาะผู้เกี่ยวข้อง</p>`:''}</section>`;
+ $('rep').onclick=()=>copy(`รายงาน Recall MDM ตัดรอบ ${cut.n} (${cut.label})\n${who()}\nข้อมูล ณ ${th(Date.now())}\nสำเร็จ ${fm(dc.length)} / ${fm(o.tot)} ราย เหลือ ${fm(o.tot-dc.length)}\nลง MDM ใหม่ ${fm(ins.length)} · ยึดเครื่อง ${fm(seiz.length)}\nรอตรวจ ${o.wait} · ทำไม่ได้ ${o.fail}`,'คัดลอกรายงานแล้ว');
+ if($('xl'))$('xl').onclick=()=>excel($('rnd').value)}
+function copy(t,ok){const old=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;($('dlg').open?$('dlg'):document.body).append(a);a.select();const r=document.execCommand('copy');a.remove();say(r?ok:'เบราว์เซอร์นี้ไม่ให้คัดลอก')};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>say(ok),old):old()}
+function filt(){const q=F.q.trim().toLowerCase();return C.filter(c=>(own(c)||mgr(c))&&(!hub||c.hub==hub)&&(!team||c.teamCode==team)&&(!F.st||(F.st=='none'?!c.x.emp&&!c.x.dele&&c.x.st!='done':c.x.st==F.st))&&(!F.emp||c.x.emp==F.emp)&&(!F.pri||G[F.pri][1](c))&&(!F.amp||place(c)==F.amp)&&(!q||[c.cust,c.id,c.serial,c.tel,c.app].some(v=>String(v||'').toLowerCase().includes(q))))}
+const opt=(v,t,s)=>`<option value="${esc(v)}" ${String(v)==String(s)?'selected':''}>${esc(t)}</option>`;
+function vList(){
+ const B=C.filter(c=>(own(c)||mgr(c))&&(!hub||c.hub==hub)&&(!team||c.teamCode==team)),L=filt(),o=agg(L);if(pick)[...pick].forEach(k=>{if(!by[k])pick.delete(k)});
+ hero('แบ่งงานและรายชื่อเคส',who()+' · ตามตัวกรองด้านล่าง',o,[['ยังไม่มอบหมาย',fm(L.filter(c=>!c.x.emp&&!c.x.dele&&c.x.st!='done').length)]]);
+ const amps={};B.forEach(c=>{const p=place(c);amps[p]=(amps[p]||0)+1});const ppl={};B.forEach(c=>{if(c.x.emp)ppl[c.x.emp]=c.x.name});
+ const hubs=[...new Set(C.filter(own).map(c=>c.hub))].sort(),tms=[...new Set(C.filter(c=>own(c)&&(!hub||c.hub==hub)).map(c=>c.teamCode))];
+ $('main').innerHTML=`<label class="f">ค้นหา<input id="fq" value="${esc(F.q)}" placeholder="ชื่อ เบอร์ เลขสัญญา Serial" autocomplete="off"></label><div class="fl">
+ ${hubs.length>1?`<label class="f">Hub<select id="fh">${opt('','ทุก Hub',hub)}${hubs.map(h=>opt(h,h,hub)).join('')}</select></label>`:''}${tms.length>1?`<label class="f">ทีม<select id="ft">${opt('','ทุกทีม',team)}${tms.map(k=>opt(k,tn(k),team)).join('')}</select></label>`:''}
+ <label class="f">อำเภอ<select id="fa">${opt('','ทุกอำเภอ',F.amp)}${Object.keys(amps).sort((a,b)=>amps[b]-amps[a]).map(a=>opt(a,`${a} (${amps[a]})`,F.amp)).join('')}</select></label>
+ <label class="f">สถานะ<select id="fs">${opt('','ทุกสถานะ',F.st)}${opt('none','ยังไม่มอบหมาย',F.st)}${Object.keys(S).map(k=>opt(k,S[k][0],F.st)).join('')}</select></label>
+ <label class="f">ความเร่งด่วน<select id="fp">${opt('','ทั้งหมด',F.pri)}${G.map((g,i)=>opt(i,g[0],F.pri)).join('')}</select></label>
+ <label class="f">ผู้ทำ<select id="fe">${opt('','ทุกคน',F.emp)}${Object.entries(ppl).map(p=>opt(p[0],p[1],F.emp)).join('')}</select></label></div>
+ <div class="bs">${pick?`<button class="b" data-all>เลือกทั้งหมดที่กรองไว้ (${L.filter(sel).length})</button><button class="b" data-nopick>เลิกเลือก</button>`:'<button class="b n" data-pick>เลือกเคสเพื่อแบ่งงาน</button>'}</div>
+ <div class="list">${L.slice(0,shown).map(c=>pick?`<div class="pick"><input type="checkbox" data-ck="${esc(c.id)}" aria-label="เลือก ${esc(c.cust)}" ${pick.has(c.id)?'checked':''} ${sel(c)?'':'disabled'}>${card(c,pick.has(c.id))}</div>`:card(c)).join('')||'<p>ไม่มีเคสตามตัวกรองนี้</p>'}</div>
+ ${L.length>shown?`<button class="b" data-more>แสดงเพิ่ม (เหลือ ${fm(L.length-shown)})</button>`:''}${pick&&pick.size?`<div class="sbar"><b>เลือกแล้ว ${pick.size} เคส</b><button class="b p" data-assign>มอบหมายให้…</button><button class="b" data-dele>ฝากทีมอื่น…</button></div>`:''}`;
+ const on=(i,k)=>{if($(i))$(i).onchange=e=>{if(k=='hub'){hub=e.target.value;team=''}else if(k=='team')team=e.target.value;else F[k]=e.target.value;shown=60;if(pick)pick.clear();draw()}};
+ on('fh','hub');on('ft','team');on('fa','amp');on('fs','st');on('fp','pri');on('fe','emp');
+ $('fq').oninput=e=>{clearTimeout(vList.t);vList.t=setTimeout(()=>{F.q=e.target.value;shown=60;const p=e.target.selectionStart;draw();if($('fq')){$('fq').focus();$('fq').setSelectionRange(p,p)}},350)}}
+const sel=c=>mgr(c)&&!['wait','done'].includes(c.x.st)&&!(c.x.dele&&c.x.dele.st=='ask');
+function vCheck(){const L=C.filter(can).sort((a,b)=>a.x.sub.ts<b.x.sub.ts?-1:1),x=C.filter(c=>mgr(c)&&c.x.st=='wait'&&c.x.sub.emp==D.me.emp);hero('รอคุณตรวจ',who(),agg(scope()),[['รอตรวจ',fm(L.length),'เคส']]);
+ $('main').innerHTML=`${x.length?`<p class="note">มีงานที่คุณทำเอง ${x.length} เคส ต้องให้หัวหน้าของคุณเป็นผู้ตรวจ</p>`:''}<div class="list">${L.map(c=>card(c)).join('')||'<section><h2>ตรวจครบแล้ว</h2><p>ไม่มีเคสรอตรวจ</p></section>'}</div>`}
+function vMine(){
+ const M=C.filter(mine),o=agg(M),dn=M.filter(c=>c.x.st=='done'),wt=M.filter(c=>c.x.st=='wait'),t=nowL().slice(0,10),f=vMine.f||'all',ad=l=>sum(l,c=>(c.x.sub.restore||0)+(c.x.sub.icloud||0));
+ hero('งาน Recall MDM ของฉัน',D.me.name,o,[['ค่าดำเนินการ',fm(sum(dn,c=>c.x.sub.fee)),'บาท'],['รอตรวจ',fm(sum(wt,money)),'บาท']]);
+ const Fz=[['all','ทั้งหมด'],['today','นัดวันนี้'],['new','ยังไม่เริ่ม'],['doing','กำลังทำ'],['appt','นัดแล้ว'],['fail','ติดปัญหา'],['wait','รอตรวจ'],['done','สำเร็จ']],ord={doing:0,appt:1,new:2,fail:3,wait:4,done:5},ar=vMine.a||'',P=[...new Set(M.map(place))].sort();
+ const L=M.filter(c=>(f=='all'||(f=='today'?c.x.st=='appt'&&c.x.appt.slice(0,10)==t:c.x.st==f))&&(!ar||place(c)==ar)).sort((a,b)=>ord[a.x.st]-ord[b.x.st]||a.pri-b.pri);
+ $('main').innerHTML=M.length?`<div class="chips" role="group" aria-label="กรองสถานะ">${Fz.map(z=>`<button data-f="${z[0]}" aria-pressed="${f==z[0]}">${z[1]}${o[z[0]]?' '+o[z[0]]:''}</button>`).join('')}</div><label class="f">อำเภอ (จัดเส้นทางลงพื้นที่)<select id="ar">${opt('','ทุกอำเภอ',ar)}${P.map(a=>opt(a,a,ar)).join('')}</select></label><div class="list">${L.map(c=>card(c)).join('')||'<p>ไม่มีเคสในกลุ่มนี้</p>'}</div>${bankBox(`<h2>เงินที่จะโอนให้ฉัน ${fm(sum(dn,money))} บาท</h2><p>เฉพาะเคสที่ตรวจผ่านแล้ว</p><div class="r"><span>ค่าดำเนินการ</span><span class="n">${fm(sum(dn,c=>c.x.sub.fee))}</span></div><div class="r"><span>เงินที่สำรองจ่าย (รีสโตร์ + iCloud)</span><span class="n">${fm(ad(dn))}</span></div><div class="r"><span>รอตรวจ</span><span class="n">${fm(sum(wt,money))}</span></div>`)}`:`<section><h2>ยังไม่มีเคสของคุณ</h2><p>${D.me.top=='SELF'?'TM เป็นผู้แบ่งงาน เมื่อได้รับมอบหมายแล้ว รายชื่อลูกค้าจะขึ้นที่นี่':'ถ้าจะลงพื้นที่เอง ไปที่แท็บ แบ่งงาน / รายชื่อ แล้วมอบหมายให้ตัวเอง'}</p></section>${bankBox('')}`;
+ if($('ar'))$('ar').onchange=e=>{vMine.a=e.target.value;draw()};bindBank()}
+const bankBox=h=>`<section>${h}<div class="g2" style="gap:10px;margin-top:10px"><label class="f">ธนาคารรับโอน<select id="bk">${opt('','เลือกธนาคาร',D.me.bank)}${D.cfg.banks.map(b=>opt(b,b,D.me.bank)).join('')}</select></label><label class="f">เลขบัญชีของฉัน<input id="ac" inputmode="numeric" autocomplete="off" value="${esc(D.me.acct)}" placeholder="กรอกครั้งเดียว ใช้ทุกเคส"></label></div><button class="b n" id="bs" style="width:100%;margin-top:10px">บันทึกบัญชี</button></section>`;
+function bindBank(){if($('bs'))$('bs').onclick=async()=>{const b=$('bs');b.disabled=true;try{const j=await call('rcBank',{bank:$('bk').value,acct:$('ac').value});D.me.bank=j.bank;D.me.acct=j.acct;say('บันทึกบัญชีแล้ว');draw()}catch(e){say(e.message);b.disabled=false}}}
+function vDele(){
+ const m=c=>c.x.dele,inn=C.filter(c=>m(c)&&TM[c.x.dele.to]&&mgT(c.x.dele.to)&&(D.me.top!='TEAM'||!D.me.teams.includes(c.teamCode))),out=C.filter(c=>own(c)&&m(c)),far=C.filter(c=>own(c)&&!m(c)&&!c.x.emp&&c.x.st!='done'&&c.area&&c.area!=c.teamCode&&(!hub||c.hub==hub)),am=['ALL','AM'].includes(D.me.top)?C.filter(c=>m(c)&&c.x.dele.st=='am'):[];
+ const a2=far.filter(c=>c.area!='OUT'),ou=far.filter(c=>c.area=='OUT'),go={};a2.forEach(c=>(go[c.teamCode+'>'+c.area]=go[c.teamCode+'>'+c.area]||[]).push(c));
+ hero('ลูกค้านอกพื้นที่ / ฝากทำ',who(),agg([...new Set([...inn,...out])]),[['นอกพื้นที่ ยังไม่จัดการ',fm(far.length),'ราย']]);
+ const DS={ask:['รอปลายทางรับ','amber'],ok:['รับแล้ว','blue'],am:['รอ AM ประสาน','red']},row=(c,b)=>`<div class="r"><button class="r" style="border:0;padding:0;display:block" data-case="${esc(c.id)}"><b>${esc(c.cust)}</b><br>${esc(place(c))}</button><span>${tag(...DS[c.x.dele.st])}</span><small>ทีม${esc(tn(c.teamCode))} → ${esc(c.x.dele.to=='AM'?'AM ประสาน':'ทีม'+tn(c.x.dele.to))}</small>${b||''}</div>`;
+ $('main').innerHTML=`<section><h2>กติกาฝากทำ</h2><p style="margin:0">เคสยังนับเป็นยอดของทีมเจ้าของ ค่าดำเนินการจ่ายให้คนที่ลงมือทำ และหัวหน้าทีมที่ทำเป็นผู้ตรวจ ทีมปลายทางต้องกดรับก่อน</p></section>
+ ${inn.some(c=>c.x.dele.st=='ask')?`<section><h2>ทีมอื่นขอฝากให้คุณ</h2><p>กดรับแล้วไปแบ่งงานต่อที่แท็บ แบ่งงาน / รายชื่อ</p>${inn.filter(c=>c.x.dele.st=='ask').map(c=>row(c,`<div class="bs" style="grid-column:1/-1"><button class="b p" data-do="accept" data-id="${esc(c.id)}">รับทำ</button><button class="b d" data-do="reject" data-id="${esc(c.id)}">ไม่รับ</button></div>`)).join('')}</section>`:''}
+ <div class="g2"><section><h2>อยู่ในพื้นที่ทีมอื่นของ AM2 ${a2.length} ราย</h2><p>ฝากได้ทั้งกลุ่มในครั้งเดียว หรือเลือกทีละรายในแท็บ แบ่งงาน / รายชื่อ</p>${Object.entries(go).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>`<div class="r"><span><b>${esc(tn(l[0].area))}</b></span><span class="n">${l.length} ราย</span><small>จากทีม${esc(tn(l[0].teamCode))}</small><button class="b" style="grid-column:1/-1" data-grp="${k}">ฝากทีมนี้ทั้ง ${l.length} ราย</button></div>`).join('')||'<p>ไม่มี</p>'}</section>
+ <section><h2>อยู่นอก AM2 ${ou.length} ราย</h2><p>ให้น้องเดินทางไปเอง หรือส่งให้ AM ประสานภาคอื่น</p>${ou.slice(0,30).map(c=>`<div class="r"><button class="r" style="border:0;padding:0;display:block" data-case="${esc(c.id)}"><b>${esc(c.cust)}</b><br>${esc(place(c))}</button><button class="b" data-am="${esc(c.id)}">ส่งให้ AM</button></div>`).join('')||'<p>ไม่มี</p>'}${ou.length>30?`<p>แสดง 30 รายแรก</p>`:''}</section></div>
+ ${am.length?`<section><h2>รอ AM ประสาน ${am.length} ราย</h2>${am.map(c=>row(c)).join('')}</section>`:''}
+ <div class="g2"><section><h2>ฝากออก ${out.length} ราย</h2>${out.map(c=>row(c,['wait','done'].includes(c.x.st)?'':`<div class="bs" style="grid-column:1/-1"><button class="b" data-do="cancel" data-id="${esc(c.id)}">ยกเลิกการฝาก</button></div>`)).join('')||'<p>ยังไม่มี</p>'}</section><section><h2>รับฝากแล้ว ${inn.filter(deleOk).length} ราย</h2>${inn.filter(deleOk).map(c=>row(c)).join('')||'<p>ยังไม่มี</p>'}</section></div>`}
+
+/* ---------- หน้าต่างเคส ---------- */
+const show=h=>{const d=$('dlg'),y=d.open?d.scrollTop:0;d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=y;d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>d.close())};
+const head=(t,s)=>`<div class="dh"><div><b>${esc(t)}</b><small>${esc(s)}</small></div><button class="x" data-x aria-label="ปิด">✕</button></div>`;
+function open_(id){
+ cur=id;const c=by[id],x=c.x,my=x.emp==D.me.emp&&!['wait','done'].includes(x.st),f=my?(draft[id]=draft[id]||init(c)):null,k=f?f.k:kOf(c),b=x.sub,st=STEP[k],p=f?f.p:b?st.length:x.p||0,ph=k=='S'?PH.S:PH.M;
+ const box=(n,t)=>f[n]?`<button class="pv" data-rm="${n}">${f[n]=='keep'?'รูปเดิมที่ส่งไว้':`<img src="${f[n]}" alt="">`}<span>${t} · แตะเพื่อเปลี่ยน</span></button>`:`<label class="up"><input type="file" accept="image/*" data-up="${n}"><span>แตะเพื่อแนบ<br>${t}</span></label>`;
+ const see=(n,t)=>b&&b[n]?`<button class="pv" data-see="${n}">กำลังโหลดรูป…<span>${t}</span></button>`:'';
+ const ready=f&&f.p>=st.length&&f.p1&&f.p2&&(k=='S'?f.track.trim():f.wipe)&&D.me.bank,need=f?[f.p<st.length&&'ทำให้ครบทุกขั้น',!(f.p1&&f.p2)&&'แนบรูปหลักฐาน 2 รูป',k!='S'&&!f.wipe&&'ตอบเรื่องล้างเครื่อง / รีสโตร์',k=='S'&&!f.track.trim()&&'ใส่เลขพัสดุ',!D.me.bank&&'กรอกบัญชีรับโอนที่หน้างานของฉัน'].filter(Boolean):[];
+ show(head(c.cust,`${c.model} · ${place(c)}`)+`<div class="db"><div>${tag(KN[k],KT[k])} ${tag(S[x.st][0],S[x.st][2])} ${tag('Priority '+c.pri)}</div>
+ <dl><dt>เบอร์โทร</dt><dd>${c.tel?`<a href="tel:${esc(c.tel)}">${esc(c.tel)}</a>`:'-'}</dd><dt>สัญญา</dt><dd>${esc(c.id)}</dd><dt>Serial</dt><dd>${esc(c.serial)}</dd><dt>งานตามไฟล์</dt><dd>${esc(c.task)}</dd><dt>การชำระ</dt><dd>${esc([pay(c),c.due&&'ดิว '+c.due].filter(Boolean).join(' · '))}</dd><dt>ค่าดำเนินการ</dt><dd>${fm(b?b.fee:fee(c,k))} บาท</dd>${D.me.top!='SELF'?`<dt>ทีม</dt><dd>${esc(tn(c.teamCode))}${x.dele&&x.dele.to!='AM'?' ฝาก '+esc(tn(x.dele.to)):''}</dd><dt>ผู้ทำ</dt><dd>${esc((b&&b.name)||x.name||'ยังไม่มอบหมาย')}</dd>`:''}</dl>
+ ${x.ret&&x.st=='doing'?`<p class="note">หัวหน้าส่งกลับ: ${esc(x.ret)}</p>`:''}${x.st=='fail'?`<p class="note">ติดปัญหา: ${esc(x.why)} ${esc(x.whyNote)}</p>`:''}${x.st=='appt'?`<p class="note">นัด ${esc(apt(x.appt))}</p>`:''}
+ ${mgr(c)&&!['wait','done'].includes(x.st)?`<div class="bs"><button class="b n" data-as1>${x.emp?'เปลี่ยนคนทำ':'มอบหมายคนทำ'}</button>${own(c)&&!x.dele?'<button class="b" data-de1>ฝากทีมอื่น</button>':''}</div>`:''}
+ ${f?`<div><h3>งานที่ทำจริง</h3><div class="seg3">${['A','B','S'].map(z=>`<button data-k="${z}" aria-pressed="${k==z}">${KN[z]}</button>`).join('')}</div></div>${k=='A'?'<p class="note">แจ้งลูกค้า: ยืดเวลาชำระได้ถึงรอบบิลถัดไปโดยไม่ถูกล็อก เริ่มล็อกตามปกติรอบ ก.พ. 70</p>':''}
+ <div><h3>${k=='S'?'ขั้นตอนยึดเครื่อง':'ขั้นตอนลงระบบใหม่'}</h3>${st.map((t,i)=>`<button class="step ${i<p?'ok':i==p?'now':''}" data-step="${i}"><i>${i<p?'✓':i+1}</i><span>${t}</span></button>`).join('')}</div>${k!='S'?'<button class="b n" data-copy>คัดลอกข้อความแจ้งห้องไลน์ Recall</button>':''}
+ <div><h3>หลักฐาน</h3><div class="ph">${box('p1',ph[0])}${box('p2',ph[1])}</div></div>
+ ${k=='S'?`<label class="f">เลขพัสดุที่ส่งเครื่องกลับ<input id="tk" value="${esc(f.track)}" autocomplete="off"></label>`:`<div><h3>ต้องล้างเครื่อง / รีสโตร์ไหม</h3><div class="seg3 two"><button data-w="Y" aria-pressed="${f.wipe=='Y'}">ใช่</button><button data-w="N" aria-pressed="${f.wipe=='N'}">ไม่ใช่</button></div></div>
+ ${f.wipe=='Y'?`<div class="ph">${box('rc','รูปใบเสร็จรีสโตร์')}<label class="f" style="align-content:start">ยอดตามใบเสร็จ (บาท)<input id="ra" type="number" inputmode="decimal" min="0" step="0.01" value="${f.restore||''}" placeholder="0"><small style="font-weight:400;color:var(--muted)">ไม่มีค่าใช้จ่าย ใส่ 0</small></label></div>${f.restore>0&&!f.rc?'<p class="note">ยังไม่มีใบเสร็จ ส่งได้ แต่หัวหน้าจะเห็นว่าขาดใบเสร็จ</p>':''}${f.restore>500?'<p class="note">เกิน 500 บาทตามประกาศ ตรวจยอดให้ตรงใบเสร็จ</p>':''}`:''}
+ <label class="ck"><input type="checkbox" id="ic" ${f.icloud?'checked':''}>เบิกค่า iCloud ${D.cfg.icloud} บาท</label>${f.icloud?`<div class="ph">${box('ic','ภาพการสมัคร iCloud')}</div>`:''}`}
+ <label class="f">หมายเหตุ (ถ้ามี)<input id="nt" value="${esc(f.note)}" maxlength="200"></label>
+ <button class="b p" data-send ${ready?'':'disabled'}>ส่งให้หัวหน้าตรวจ</button>${need.length?`<p class="note">ยังขาด: ${need.join(' · ')}</p>`:''}
+ <div><h3>ยังทำไม่ได้วันนี้</h3><div class="g2" style="gap:10px"><div class="f"><label for="ap">นัดลูกค้า</label><input id="ap" type="datetime-local" value="${esc(x.appt||'')}"><button class="b" data-ap>บันทึกนัด</button></div><div class="f"><label for="wy">ทำไม่ได้ เพราะ</label><select id="wy">${opt('','เลือกเหตุผล','')}${D.cfg.why.map(w=>opt(w,w,x.why)).join('')}</select><input id="wn" placeholder="รายละเอียด (ถ้ามี)" value="${esc(x.whyNote||'')}" maxlength="200" aria-label="รายละเอียด"><button class="b d" data-fail>บันทึกว่าทำไม่ได้</button></div></div></div>`
+ :b&&['wait','done'].includes(x.st)?`<div><h3>หลักฐาน</h3><div class="ph">${see('p1',ph[0])}${see('p2',ph[1])}${see('rc','ใบเสร็จรีสโตร์')}${see('ic','ภาพสมัคร iCloud')}</div></div><dl><dt>ส่งตรวจ</dt><dd>${esc(th(b.ts))}</dd>${b.k=='S'?`<dt>เลขพัสดุ</dt><dd>${esc(b.track)}</dd>`:`<dt>ล้างเครื่อง</dt><dd>${b.wipe=='Y'?'ใช่':'ไม่ใช่'}</dd><dt>ค่ารีสโตร์</dt><dd>${fm(b.restore)} บาท</dd><dt>ค่า iCloud</dt><dd>${fm(b.icloud)} บาท</dd>`}<dt>รวมเบิก</dt><dd><b>${fm(money(c))} บาท</b></dd>${b.note?`<dt>หมายเหตุ</dt><dd>${esc(b.note)}</dd>`:''}</dl>${b.restore>0&&!b.rc?'<p class="note">เบิกค่ารีสโตร์แต่ไม่มีใบเสร็จ</p>':''}${b.restore>500?'<p class="note">ค่ารีสโตร์เกิน 500 บาทตามประกาศ ตรวจยอดกับใบเสร็จ</p>':''}
+ ${x.st=='done'?`<p class="note g">ตรวจผ่านโดย ${esc(x.ok.by)} ${esc(th(x.ok.ts))}</p>`:can(c)?`<button class="b p" data-ok>ตรวจผ่าน</button><label class="f">เหตุผลที่ส่งกลับ<textarea id="rw" maxlength="200" placeholder="เช่น รูปไม่ชัด ยอดไม่ตรงใบเสร็จ"></textarea></label><button class="b d" data-ret>ส่งกลับแก้ไข</button>`:`<p class="note g">ส่งให้หัวหน้าตรวจแล้ว${mgr(c)&&b.emp==D.me.emp?' งานที่ทำเองต้องให้หัวหน้าของคุณตรวจ':''}</p>`}`:''}</div>`);
+ bind(c,f,k)}
+const init=c=>({k:c.x.k||(c.x.sub&&c.x.sub.k)||c.kind,p:c.x.p!=null&&!c.x.ret?c.x.p:c.x.sub?STEP[c.x.sub.k].length:0,p1:c.x.sub?'keep':'',p2:c.x.sub?'keep':'',rc:c.x.sub&&c.x.sub.rc?'keep':'',ic:c.x.sub&&c.x.sub.ic?'keep':'',wipe:c.x.sub?c.x.sub.wipe:'',restore:c.x.sub?c.x.sub.restore:0,icloud:!!(c.x.sub&&c.x.sub.icloud),track:c.x.sub?c.x.sub.track:'',note:c.x.sub?c.x.sub.note:''});
+function bind(c,f,k){
+ const d=$('dlg'),q=(s,fn)=>d.querySelectorAll(s).forEach(e=>e.onclick=()=>fn(e)),re=()=>open_(c.id),end=ok=>{if(ok)d.close();else re()};
+ const ch=(i,fn)=>{if($(i))$(i).onchange=e=>{fn(e.target);re()}};
+ q('[data-as1]',()=>people([c.id]));q('[data-de1]',()=>teamsDlg([c.id]));
+ q('[data-ok]',async()=>end(await act('approve',[c.id],{},'ตรวจผ่านแล้ว')));
+ q('[data-ret]',async()=>{const w=$('rw').value.trim();if(!w){say('ใส่เหตุผลที่ส่งกลับ');$('rw').focus();return}end(await act('return',[c.id],{why:w},'ส่งกลับให้แก้ไขแล้ว'))});
+ d.querySelectorAll('[data-see]').forEach(async e=>{const id=c.x.sub[e.dataset.see];try{const u=open_.ph[id]||(open_.ph[id]=(await call('rcPhoto',{contractNo:c.id,photoId:id})).photo);if(!/^data:image\//.test(u))throw 0;const s=e.querySelector('span'),i=new Image;i.src=u;i.alt=s.textContent;e.replaceChildren(i,s);e.onclick=()=>{const z=$('zoom');z.innerHTML='';const j=new Image;j.src=u;j.alt='';z.append(j);z.showModal();z.onclick=()=>z.close()}}catch(x){e.firstChild.textContent='โหลดรูปไม่ได้ ปิดแล้วเปิดใหม่'}});
+ if(!f)return;
+ q('[data-k]',e=>{if(f.k!=e.dataset.k){if((f.k=='S')!=(e.dataset.k=='S'))f.p1=f.p2='';f.k=e.dataset.k;f.p=0}re()});
+ q('[data-step]',e=>{const i=+e.dataset.step;f.p=i<f.p?i:i+1;re();clearTimeout(bind.t);bind.t=setTimeout(async()=>{try{const j=await call('rcAct',{act:'step',contracts:[c.id],data:{k:f.k,p:f.p}});if(c.x.st!='wait'){c.x=j.st[c.id];draw()}}catch(x){say(x.message)}},900)});
+ q('[data-w]',e=>{f.wipe=e.dataset.w;re()});ch('ic',e=>f.icloud=e.checked);ch('ra',e=>f.restore=Math.max(0,+e.value||0));ch('tk',e=>f.track=e.value);if($('nt'))$('nt').oninput=e=>f.note=e.target.value;
+ q('[data-rm]',e=>{f[e.dataset.rm]='';re()});
+ d.querySelectorAll('[data-up]').forEach(e=>e.onchange=async()=>{const file=e.files[0];if(!file)return;say('กำลังย่อรูป…');try{f[e.dataset.up]=await shrink(file);say('แนบรูปแล้ว')}catch(x){say('เปิดรูปนี้ไม่ได้ ลองถ่ายใหม่หรือใช้ภาพ JPG')}if(cur==c.id&&d.open)re()});
+ q('[data-copy]',()=>copy(`แจ้งเคส Recall MDM\n${KN[k]}\nสัญญา ${c.id}\nSerial ${c.serial}\nรุ่น ${c.model}\nขอรหัสปลดล็อก`,'คัดลอกแล้ว นำไปวางในห้องไลน์ Recall'));
+ q('[data-ap]',async()=>{const v=$('ap').value.slice(0,16);if(!v){say('เลือกวันเวลานัด');return}clearTimeout(bind.t);end(await act('appt',[c.id],{at:v},'บันทึกนัดแล้ว'))});
+ q('[data-fail]',async()=>{const w=$('wy').value;if(!w){say('เลือกเหตุผล');return}clearTimeout(bind.t);end(await act('fail',[c.id],{why:w,note:$('wn').value},'บันทึกแล้ว'))});
+ q('[data-send]',async()=>{clearTimeout(bind.t);const ok=await act('submit',[c.id],{k:f.k,wipe:f.wipe,restore:f.wipe=='Y'?f.restore:0,icloud:f.icloud,track:f.track,note:f.note,p1:f.p1,p2:f.p2,rc:k!='S'&&f.wipe=='Y'?f.rc:'',ic:k!='S'&&f.icloud?f.ic:''},'ส่งให้หัวหน้าตรวจแล้ว');if(ok)delete draft[c.id];end(ok)})}
+open_.ph={};
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image;i.onerror=()=>{URL.revokeObjectURL(u);no()};i.onload=()=>{let m=1100,out='';for(let n=0;n<7;n++){const r=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*r));c.height=Math.max(1,Math.round(i.height*r));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',.68-n*.06);if(out.length<175000)break;m*=.88}URL.revokeObjectURL(u);out.length<250000?ok(out):no()};i.src=u})}
+function people(ids){
+ const w=[...new Set(ids.map(k=>work(by[k])))],hb=w.map(k=>TM[k]&&TM[k].hub),load={};C.forEach(c=>{if(c.x.emp&&c.x.st!='done')load[c.x.emp]=(load[c.x.emp]||0)+1});
+ const seen={},L=D.staff.filter(p=>(p[2]=='HRM'?hb.every(h=>h==p[4]):w.length==1?p[3]==w[0]:w.includes(p[3])||p[0]==D.me.emp)).filter(p=>!seen[p[0]]&&(seen[p[0]]=1)).sort((a,b)=>['HRM','TM'].indexOf(b[2])-['HRM','TM'].indexOf(a[2])||a[1].localeCompare(b[1],'th')),R={HRM:'Hub RM',TM:'TM'};
+ const oth=['ALL','AM'].includes(D.me.top)||D.me.top=='HUB';
+ show(head('มอบหมายให้ใคร',`${ids.length} เคส`)+`<div class="db"><div>${L.map(p=>`<button class="r" data-p="${esc(p[0])}" data-t="${esc(p[3])}"><b>${esc(p[1])}${p[0]==D.me.emp?' (ตัวเอง)':''}</b><span class="n">${load[p[0]]||0} เคส</span><small>${R[p[2]]||'พนักงาน'}${p[3]?' · '+esc(tn(p[3])):''}</small></button>`).join('')||'<p>ไม่พบรายชื่อในทีมนี้</p>'}</div><p class="note">${oth?'แสดงเฉพาะคนในทีมของเคสที่เลือก ':''}ถ้าน้องไม่อยู่ในรายชื่อ ให้เพิ่มในออฟฟิศ เมนูรายชื่อพนักงาน (Hub RM)</p></div>`);
+ $('dlg').querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{if(await act('assign',ids,{emp:b.dataset.p,team:b.dataset.t},`มอบหมาย ${ids.length} เคสแล้ว`)){pick=null;$('dlg').close();draw()}})}
+function teamsDlg(ids){
+ const ow=new Set(ids.map(k=>by[k].teamCode)),L=Object.values(TM).filter(t=>t.am=='AM2'&&!ow.has(t.code)).sort((a,b)=>a.hub.localeCompare(b.hub));
+ show(head('ฝากทีมไหน',`${ids.length} เคส · ปลายทางต้องกดรับ`)+`<div class="db"><div>${L.map(t=>`<button class="r" data-to="${t.code}"><b>${esc(t.name)}</b><span class="n">${esc(t.hub)}</span><small>TM ${esc(t.tm||'-')}</small></button>`).join('')}<button class="r" data-to="AM"><b>อยู่นอก AM2 ส่งให้ AM ประสาน</b><span></span></button></div></div>`);
+ $('dlg').querySelectorAll('[data-to]').forEach(b=>b.onclick=async()=>{if(await act('dele',ids,{to:b.dataset.to},'ส่งคำขอฝากแล้ว')){pick=null;$('dlg').close();draw()}})}
+
+/* ---------- ไฟล์ Excel: ชีตต้นฉบับ Priority 1-3 + สรุปขอเบิก + โอนเงินรายคน + รายการเบิก ---------- */
+const lib=u=>window.ExcelJS?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('โหลดตัวสร้าง Excel ไม่ได้'));document.head.append(s)});
+const XC={1:[['Priority',11,c=>'Priority 1'],['งานที่ต้องทำ',32,'task'],['ชื่อ TM',30,'tm'],['Team Name',28,'team'],['จังหวัด',16,'prov'],['อำเภอ / เขต',18,'amp'],['ชื่อลูกค้า',30,'cust'],['เบอร์โทร',13,'tel'],['รุ่น',26,'model'],['Serial (MRSH)',15,'serial'],['Contract No',18,'id'],['Application No.',17,'app'],['Due Date',9,'due'],['งวดค้าง',9,'od','0'],['ยอดค้าง (บาท)',14,'odAmt','#,##0.00'],['ค่างวด (บาท)',12,'inst','#,##0'],['สถานะสัญญา',16,'cst']]};
+XC[2]=[['Priority',11,c=>'Priority 2'],...XC[1].slice(1,13),['ค่างวด (บาท)',12,'inst','#,##0'],['งวดที่เหลือ',10,'left','0'],XC[1][16]];
+XC[3]=[['Priority',11,c=>'Priority 3'],...XC[1].slice(1,4),['จังหวัดลูกค้า',16,'prov'],...XC[1].slice(6,9),['Serial',14,'serial'],...XC[1].slice(10,12),['วันที่ทำสัญญา',12,c=>c.conDate?new Date(c.conDate+'T00:00:00Z'):null,'dd/mm/yyyy'],XC[1][12],...XC[1].slice(14,17),['Dealer',26,'dealer'],['Showroom',30,'shop']];
+async function excel(rn){
+ const bt=$('xl');bt.disabled=true;bt.textContent='กำลังสร้างไฟล์…';
+ try{
+  const [bk]=await Promise.all([call('rcExport'),lib('vendor/exceljs-4.4.0.min.js'),load()]),B=bk.banks,cuts=D.cfg.cuts,lo=rn=='after'?cuts.at(-1).at:rn!='all'&&+rn>0?cuts[+rn-1].at:'',hi=rn=='after'||rn=='all'?'9999':cuts[+rn].at;
+  const L=scope().sort((a,b)=>a.pri-b.pri||(a.hub+'').localeCompare(b.hub)||a.ord-b.ord),W=L.filter(c=>c.x.st=='done'&&c.x.ok.ts>lo&&c.x.ok.ts<=hi).sort((a,b)=>a.x.ok.ts<b.x.ok.ts?-1:1),hs=[...new Set(L.map(c=>c.hub))].sort();
+  const wb=new ExcelJS.Workbook(),line={style:'thin',color:{argb:'FFBFBFBF'}},bd={top:line,left:line,bottom:line,right:line},fill=a=>({type:'pattern',pattern:'solid',fgColor:{argb:a}}),ft=(o)=>Object.assign({name:'Tahoma',size:10},o||{});
+  const hd=(ws,r,H,col)=>{H.forEach((h,i)=>{const z=ws.getCell(r,i+1);z.value=h[0];z.font=ft({bold:true,color:{argb:'FFFFFFFF'}});z.fill=fill(col?col(i):'FF1E3763');z.alignment={horizontal:'center',vertical:'middle',wrapText:true};z.border=bd;if(h[1])ws.getColumn(i+1).width=h[1]});ws.getRow(r).height=32};
+  const lt=n=>{let s='';while(n){s=String.fromCharCode(65+(n-1)%26)+s;n=(n-1-(n-1)%26)/26}return s};
+  const rg={};for(const p of [1,2,3]){
+   const ws=wb.addWorksheet('Priority '+p,{views:[{state:'frozen',xSplit:p==3?6:7,ySplit:2}]}),K=XC[p],n=K.length,R=L.filter(c=>c.pri==p),H=[...K,['ผลการติดตาม',16],['ต้องล้างเครื่องหรือไม่',20],['เลขบัญชี',18],['ธนาคาร',20],['Hub',9]];
+   ws.getCell('A1').value=`EA AM2 | Hub ${hs.join(' ')} | Priority ${p} รวม ${fm(R.length)} ราย | สถานะ ณ 20 ธ.ค. 2569 | ผลติดตาม ณ ${th(Date.now())}`;ws.getCell('A1').font=ft({bold:true,size:12,color:{argb:'FF1F4E79'}});hd(ws,2,H,i=>i>=n&&i<n+4?'FFBF8F00':'FF1F4E79');
+   R.forEach((c,i)=>{const s=c.x.sub,b=s&&B[s.emp],v=[...K.map(k=>typeof k[2]=='function'?k[2](c):c[k[2]]===''?null:c[k[2]]),c.x.st=='done'?'สำเร็จ':c.x.st=='fail'?'ไม่สำเร็จ':null,s&&c.x.st=='done'?(s.wipe=='Y'?'ใช่':'ไม่ใช่'):null,c.x.st=='done'&&b?b.acct:null,c.x.st=='done'&&b?b.bank:null,c.hub],r=ws.getRow(i+3);
+    v.forEach((z,j)=>{const e=r.getCell(j+1);e.value=z==null?null:z;e.font=ft();e.border=bd;if(j>=n&&j<n+4)e.fill=fill('FFFFF2CC');e.numFmt=(K[j]&&K[j][3])||(typeof z=='string'||j==n+2?'@':'General')})});
+   const end=Math.max(3,R.length+2);ws.autoFilter=`A2:${lt(n+5)}${end}`;rg[p]=[end,lt(n+1),lt(n+5)];
+   for(let r=3;r<=end;r++){ws.getCell(r,n+1).dataValidation={type:'list',allowBlank:true,formulae:['"สำเร็จ,ไม่สำเร็จ"']};ws.getCell(r,n+2).dataValidation={type:'list',allowBlank:true,formulae:['"ใช่,ไม่ใช่"']}}}
+  const s1=wb.addWorksheet('สรุปขอเบิก'),s2=wb.addWorksheet('โอนเงินรายคน',{views:[{state:'frozen',ySplit:4}]}),s3=wb.addWorksheet('รายการเบิก',{views:[{state:'frozen',xSplit:6,ySplit:4}]}),rt=rn=='all'?'ทั้งหมดจนถึง '+th(Date.now()):rn=='after'?'หลังตัดรอบ '+cuts.at(-1).n:`รอบ ${cuts[+rn].n} ตรวจผ่านถึง ${cuts[+rn].label}`;
+  [[s1,'สรุปขอเบิก Recall MDM '+hs.join(' ')],[s2,'โอนเงินรายคน'],[s3,'รายการเบิก Recall MDM']].forEach(([w,t])=>{w.getCell('A1').value=t;w.getCell('A1').font=ft({bold:true,size:14,color:{argb:'FF1E3763'}});w.getCell('A2').value=rt;w.getCell('A2').font=ft({color:{argb:'FF5A6478'}});w.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  const put=(ws,r,v,nf,b)=>v.forEach((z,j)=>{const e=ws.getCell(r,j+1);e.value=z==null?null:z;e.font=ft({bold:!!b});e.border=bd;if(nf[j])e.numFmt=nf[j];if(b)e.fill=fill('FFE9EDF4')}),d2=ts=>new Date(day(ts)+'T00:00:00Z'),M='#,##0.00',dt='dd/mm/yyyy';
+  hd(s3,4,[['ลำดับ',7],['วันที่ทำ',12],['Hub',8],['ทีมเจ้าของเคส',30],['ชื่อ TM',22],['Contract No',18],['Application No.',17],['ชื่อลูกค้า',26],['รุ่น',22],['Serial',15],['งานที่ทำ',14],['งวดค้าง',9],['รหัสพนักงาน',11],['ผู้ทำรายการ',24],['ต้องล้างเครื่องหรือไม่',14],['ค่าดำเนินการ',13],['ค่ารีสโตร์ตามใบเสร็จ',14],['ใบเสร็จ',11],['ค่า iCloud',11],['รวมเบิก',12],['ธนาคาร',16],['เลขบัญชี',18],['ผู้ตรวจ',22],['วันที่ตรวจ',12]]);
+  W.forEach((c,i)=>{const s=c.x.sub,b=B[s.emp]||{},r=i+5;put(s3,r,[i+1,d2(s.ts),c.hub,tn(c.teamCode),c.tm,c.id,c.app,c.cust,c.model,c.serial,s.k=='S'?'ยึดเครื่อง':'ลง MDM ใหม่',Number(c.od)||0,s.emp,s.name,s.wipe=='Y'?'ใช่':'ไม่ใช่',s.fee,s.restore,s.restore>0?(s.rc?'มี':'ไม่มี'):'-',s.icloud,{formula:`P${r}+Q${r}+S${r}`,result:money(c)},b.bank||'ยังไม่กรอก',b.acct||'',c.x.ok.by,d2(c.x.ok.ts)],[,dt,,,,'@','@',,,'@',,'0','@',,,M,M,,M,M,,'@',,dt])});
+  hd(s2,4,[['ลำดับ',7],['รหัสพนักงาน',12],['ผู้ทำรายการ',28],['Hub',9],['จำนวนเคส',11],['ค่าดำเนินการ',14],['คืนค่ารีสโตร์',14],['คืนค่า iCloud',14],['รวมโอน',14],['ธนาคาร',18],['เลขบัญชี',20]]);
+  const P={};W.forEach(c=>(P[c.x.sub.emp]=P[c.x.sub.emp]||[]).push(c));const E=Object.keys(P).sort(),qr=c=>`'รายการเบิก'!$${c}$5:$${c}$${Math.max(5,W.length+4)}`;
+  E.forEach((e,i)=>{const l=P[e],b=B[e]||{},r=i+5,sf=(col,f)=>({formula:`SUMIF(${qr('M')},B${r},${qr(col)})`,result:sum(l,f)});put(s2,r,[i+1,e,l[0].x.sub.name,(TM[l[0].x.sub.team]||{}).hub||l[0].hub,{formula:`COUNTIF(${qr('M')},B${r})`,result:l.length},sf('P',c=>c.x.sub.fee),sf('Q',c=>c.x.sub.restore),sf('S',c=>c.x.sub.icloud),{formula:`SUM(F${r}:H${r})`,result:sum(l,money)},b.bank||'ยังไม่กรอก',b.acct||''],[,'@',,,'0',M,M,M,M,,'@'])});
+  const n2=E.length+5,ts=(col,v)=>({formula:E.length?`SUM(${col}5:${col}${n2-1})`:'0',result:v});put(s2,n2,['รวม',null,null,null,ts('E',W.length),ts('F',sum(W,c=>c.x.sub.fee)),ts('G',sum(W,c=>c.x.sub.restore)),ts('H',sum(W,c=>c.x.sub.icloud)),ts('I',sum(W,money)),null,null],[,,,,'0',M,M,M,M],1);
+  const lc=lt(hs.length+1),tc=hs.length+2;hd(s1,4,[['ยอดขอเบิก (บาท)',44],...hs.map(h=>[h,14]),['รวม',16]]);
+  const f1=[['ลง MDM ใหม่ (300 บาท)','P',`,${qr('K')},"ลง MDM ใหม่"`,c=>c.x.sub.k!='S'?c.x.sub.fee:0],['ยึดเครื่อง ค้างไม่เกิน 3 งวด (300 บาท)','P',`,${qr('K')},"ยึดเครื่อง",${qr('L')},"<=3"`,c=>c.x.sub.k=='S'&&c.x.sub.fee==D.cfg.fee?c.x.sub.fee:0],['ยึดเครื่อง ค้างเกิน 3 งวด (500 บาท)','P',`,${qr('K')},"ยึดเครื่อง",${qr('L')},">3"`,c=>c.x.sub.k=='S'&&c.x.sub.fee>D.cfg.fee?c.x.sub.fee:0],['คืนค่ารีสโตร์ตามใบเสร็จ','Q','',c=>c.x.sub.restore],['คืนค่า iCloud','S','',c=>c.x.sub.icloud]];
+  f1.forEach((q,i)=>{const r=5+i;put(s1,r,[q[0],...hs.map(h=>({formula:`SUMIFS(${qr(q[1])},${qr('C')},"${h}"${q[2]})`,result:sum(W.filter(c=>c.hub==h),q[3])})),{formula:`SUM(B${r}:${lc}${r})`,result:sum(W,q[3])}],[,...hs.map(()=>M),M])});
+  put(s1,10,['รวมขอเบิกทั้งสิ้น',...hs.map((h,i)=>({formula:`SUM(${lt(i+2)}5:${lt(i+2)}9)`,result:sum(W.filter(c=>c.hub==h),money)})),{formula:`SUM(B10:${lc}10)`,result:sum(W,money)}],[,...hs.map(()=>M),M],1);
+  put(s1,11,['เทียบกับยอดรวมรายเคส และยอดโอนรายคน',...hs.map(()=>null),{formula:`IF(AND(ROUND(${lt(tc)}10-SUM(${qr('T')}),2)=0,ROUND(${lt(tc)}10-'โอนเงินรายคน'!I${n2},2)=0),"ตรงกัน","ยังไม่ตรง")`,result:'ตรงกัน'}],[]);
+  hd(s1,14,[['ความคืบหน้า (ราย)'],...hs.map(h=>[h]),['รวม']]);
+  [['ต้องทำทั้งหมด',c=>1],['สำเร็จ',c=>c.x.st=='done','สำเร็จ'],['ไม่สำเร็จ',c=>c.x.st=='fail','ไม่สำเร็จ']].forEach((q,i)=>{const r=15+i;put(s1,r,[q[0],...hs.map(h=>({formula:[1,2,3].map(p=>`COUNTIFS('Priority ${p}'!$${rg[p][2]}$3:$${rg[p][2]}$${rg[p][0]},"${h}"${q[2]?`,'Priority ${p}'!$${rg[p][1]}$3:$${rg[p][1]}$${rg[p][0]},"${q[2]}"`:''})`).join('+'),result:L.filter(c=>c.hub==h&&q[1](c)).length})),{formula:`SUM(B${r}:${lc}${r})`,result:L.filter(q[1]).length}],[,...hs.map(()=>'#,##0'),'#,##0'])});
+  put(s1,18,['คงเหลือ (ยังไม่สำเร็จ)',...hs.map((h,i)=>({formula:`${lt(i+2)}15-${lt(i+2)}16`,result:L.filter(c=>c.hub==h&&c.x.st!='done').length})),{formula:`SUM(B18:${lc}18)`,result:L.filter(c=>c.x.st!='done').length}],[,...hs.map(()=>'#,##0'),'#,##0'],1);
+  const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`Recall-MDM_AM2_${hs.join('-')}_${rn=='all'?'all':rn=='after'?'after-R'+cuts.at(-1).n:'R'+cuts[+rn].n}_${day(Date.now())}.xlsx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  say(liff.isInClient&&liff.isInClient()?'ถ้าไฟล์ไม่ขึ้น ให้เปิดออฟฟิศจากคอมหรือ Chrome แล้วดึงใหม่':`สร้างไฟล์แล้ว รายการเบิก ${W.length} เคส`)
+ }catch(e){say(e.message)}
+ if($('xl')){$('xl').disabled=false;$('xl').textContent='ดึงไฟล์ Excel ส่งสำนักงานใหญ่'}}
+
+/* ---------- ปุ่มทั่วไป ---------- */
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ck;if(k){e.target.checked?pick.add(k):pick.delete(k);draw()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!D||b.closest('dialog'))return;const d=b.dataset,top=()=>scrollTo(0,0);
+ if(d.tab){tab=d.tab;pick=null;shown=60;if(tab=='li'&&!vList.keep)Object.assign(F,{st:'',emp:'',pri:'',amp:'',q:''});vList.keep=0;draw();top()}
+ else if(d.case){if(pick&&tab=='li'){const c=by[d.case];if(sel(c)){pick.has(d.case)?pick.delete(d.case):pick.add(d.case);draw()}}else open_(d.case)}
+ else if(d.f){vMine.f=d.f;draw()}else if(d.hub){hub=d.hub;team='';draw();top()}else if(d.team){team=d.team;draw();top()}
+ else if('back' in d){if(team)team='';else hub='';draw()}
+ else if(d.go){if(d.go=='wait'&&C.some(can)){tab='ck'}else{tab='li';Object.assign(F,{q:'',emp:'',pri:'',amp:'',st:d.go});if(d.go=='none')pick=new Set}shown=60;draw();top()}
+ else if(d.emp){tab='li';Object.assign(F,{q:'',st:'',pri:'',amp:'',emp:d.emp});draw();top()}
+ else if('pick' in d){pick=new Set;draw()}else if('nopick' in d){pick=null;draw()}else if('all' in d){const L=filt().filter(sel);L.slice(0,600).forEach(c=>pick.add(c.id));if(L.length>600)say('เลือกได้ครั้งละ 600 เคส');draw()}
+ else if('more' in d){shown+=120;draw()}else if('assign' in d)people([...pick]);else if('dele' in d){if([...pick].some(k=>!own(by[k])||by[k].x.dele))say('มีเคสที่ฝากอยู่แล้ว หรือไม่ใช่เคสของทีมคุณ');else teamsDlg([...pick])}
+ else if(d.do){await act(d.do,[d.id],{},{accept:'รับแล้ว ไปแบ่งงานต่อได้เลย',reject:'ส่งกลับทีมเจ้าของแล้ว',cancel:'ยกเลิกการฝากแล้ว'}[d.do])}
+ else if(d.grp){const [t,a]=d.grp.split('>');await act('dele',C.filter(c=>own(c)&&!c.x.dele&&!c.x.emp&&c.x.st!='done'&&c.teamCode==t&&c.area==a).map(c=>c.id),{to:a},'ส่งคำขอฝากแล้ว รอทีมปลายทางกดรับ')}
+ else if(d.am)await act('dele',[d.am],{to:'AM'},'ส่งให้ AM ประสานแล้ว');
+ else if(b.id=='rf'){b.disabled=true;try{await load();say('ข้อมูลล่าสุดแล้ว')}catch(x){say(x.message)}b.disabled=false}});
+(async()=>{try{await liff.init({liffId:LIFF_ID});if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}await load()}catch(e){gate(e.message||'เปิดไม่ได้','ลองใหม่',()=>location.reload())}})();
+})();
+</script>
+</body>
+</html>
