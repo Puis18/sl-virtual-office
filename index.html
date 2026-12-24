@@ -203,6 +203,18 @@
   @media (min-width:900px){.shell.nav .mobile-only{display:none}}
   /* มือถือ: ทางลัดขึ้นก่อนตัวเลข · หน้าเอกสาร */
   @media (max-width:899px){main.wrap .qsec,main.wrap #hfilter{order:-1}#hfilter:empty{display:none}main.wrap{gap:22px}.quick{grid-template-columns:1fr 1fr;gap:10px}.qk{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.qk small{font-size:11.5px}}
+  /* การ์ด "ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส" (24 ธ.ค. 2569) */
+  .odm{overflow:hidden}.odm.ld{min-height:300px}.odm .hd small{color:var(--muted)}
+  .odm-s{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #E6EAF1}.odm-s div{padding:12px 20px;border-right:1px solid #EEF1F5;min-width:0}.odm-s div:last-child{border:0}
+  .odm-s span{display:block;font-size:13px;color:var(--sub)}.odm-s b{font-family:Inter,'Noto Sans Thai',sans-serif;font-size:26px;line-height:1.25;color:var(--navy)}.odm-s .r b{color:var(--red)}.odm-s small{display:block;font-size:12px;color:var(--muted)}
+  .odm-t{display:flex;gap:8px;padding:12px 20px 8px}.odm-t button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;min-height:38px}.odm-t button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+  .odm-r{display:flex;align-items:center;gap:14px;width:100%;padding:12px 20px;border:0;border-top:1px solid #EEF1F5;background:#fff;text-align:left;font:inherit;color:var(--ink)}.odm-r:hover{background:#F6F8FB}
+  .odm-r .m{flex:1;min-width:0}.odm-r .m b{font-size:15px}.odm-r .m em{font-style:normal;font-size:12px;color:var(--sub);margin-left:6px;white-space:nowrap}.odm-r .m small{display:block;font-size:13px;color:var(--muted)}.odm-r .m small i{font-style:normal;color:var(--red);font-weight:600;white-space:nowrap}
+  .odm-r .n{text-align:right;white-space:nowrap}.odm-r .n b{font-family:Inter,sans-serif;font-size:20px;color:var(--red)}.odm-r .n small{display:block;font-size:11.5px;color:var(--muted)}
+  .odm-m{display:block;width:100%;border:0;border-top:1px solid #EEF1F5;background:#F6F8FB;color:var(--navy);font:inherit;font-size:14px;font-weight:600;padding:11px}
+  @media (max-width:699px){main.mh .odm{order:-1}main.mh .odm .hd{padding:8px 12px;flex-direction:column;align-items:flex-start;gap:0}main.mh .odm .hd h2{font-size:14.5px}.odm .hd small{font-size:11px}
+    .odm-s div{padding:7px 10px}.odm-s span{font-size:11px;white-space:nowrap}.odm-s b{font-size:19px}.odm-s small{font-size:10.5px}.odm-t{padding:8px 12px 6px}.odm-t button{font-size:12.5px;padding:4px 12px}
+    .odm-r{padding:8px 12px;gap:10px}.odm-r .m b{font-size:13.5px}.odm-r .m em{font-size:11px}.odm-r .m small{font-size:11.5px}.odm-r .n b{font-size:17px}.odm-r .n small{font-size:10.5px}.odm-m{font-size:12.5px;padding:9px}}
   .qk.more{border-style:dashed}@media (max-width:899px){.qk.more{justify-content:center}}
   #mnav button{position:relative}.nv{position:relative}
   .bdg{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:700;line-height:18px;text-align:center}
@@ -518,6 +530,7 @@ function viewLobby(me, profile) {
       <div class="kpi"><span id="kl1">เติบโตจากเดือนก่อน</span><b id="k1" style="color:var(--ink)">—</b><small class="sub" id="ks1"></small></div>
     </section>
     <section class="card fcard"><div class="hd"><h2>เรื่องที่ต้องดูวันนี้</h2><small style="color:var(--muted)">จากผลงานถึงเมื่อวาน · อัปเดตทุกเช้า</small></div><div id="focus"><p class="empty">กำลังตรวจข้อมูล…</p></div></section>
+    ${RANK[top] >= RANK.TEAM ? '<section class="card odm ld" id="odm" aria-label="ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส"><div class="hd"><h2>ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส</h2></div><p class="empty">กำลังโหลด…</p></section>' : ''}
     <section class="qsec"><div class="sec-h"><h2>ทางลัด</h2></div><div class="quick">
       ${top !== 'SELF' ? `<button class="qk" id="qDash"><i style="background:var(--navy)">${ico('dash', 20)}</i><span><b>Dashboard Daily</b><small>ตามสิทธิ์ของคุณ</small></span></button>
       ${canV2() ? `<button class="qk" id="qDash2"><i style="background:var(--red)">${ico('dash', 20)}</i><span><b>Dashboard V2</b><small>ภาพรวม · ทีม · พนักงาน · Incentive</small></span></button>` : ''}` : ''}
@@ -553,6 +566,53 @@ function viewLobby(me, profile) {
   renderNav('home'); RERENDER = () => viewLobby(ME, PROFILE);
   if (RANK[top] >= RANK.HUB) loadPending();   // ผู้อนุมัติ: Hub RM ขึ้นไป (หลังบ้านคัดเฉพาะคนในสิทธิ์)
   loadSales(top);
+  if (RANK[top] >= RANK.TEAM) loadOdm();
+}
+
+/* ---------- การ์ด "ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส" (TM ขึ้นไป · 24 ธ.ค. 2569) ----------
+   ตัวเลขรายพนักงานจากหลังบ้านติดตามหนี้ (od-master · Monitor.gs) คัดตามสิทธิ์ที่เซิร์ฟเวอร์ ไม่มีข้อมูลลูกค้า
+   แตะชื่อ → collection.html เปิดเฉพาะเคสที่ต้องเร่งติดตามของคนนั้น · หลังบ้านไม่ตอบหรือยังไม่รองรับ = ซ่อนการ์ด */
+const ODM_URL = 'https://script.google.com/macros/s/AKfycbzo5FBSzCbaix26haBGUq4Wfdri3Uw18Do2gkq7ejjELYJzCkDN8KoaTbgthsrqUW2FVA/exec';
+let ODM = null, ODM_AT = 0, ODM_TAB = '', ODM_ALL = false, ODM_P = null;
+async function loadOdm() {
+  if (ODM) drawOdm();
+  if (ODM && Date.now() - ODM_AT < 3e5) return;
+  try {
+    ODM_P = ODM_P || fetch(ODM_URL, { method: 'POST', body: JSON.stringify({ action: 'monitor', idToken: liff.getIDToken() }) }).then(r => r.json());
+    const j = await ODM_P;
+    if (!j.ok) throw new Error(j.error);
+    ODM = j; ODM_AT = Date.now(); drawOdm();
+  } catch (e) { const el = document.getElementById('odm'); if (el && !ODM) el.remove(); }
+  finally { ODM_P = null; }
+}
+function drawOdm() {
+  const el = document.getElementById('odm'); if (!el) return;
+  // ผอ. ที่ดูแล AM ใด AM หนึ่งด้วย: ยังไม่กรอง = เริ่มที่ AM ของตัวเอง
+  const mine = (ME.roles.find(r => r.scope === 'AM') || {}).am, am = SALES_AM || (!SALES_HUB && !SALES_TEAM && topScope() === 'ALL' && mine) || '';
+  const L = ODM.people.filter(p => (!am || p.am === am) && (!SALES_HUB || p.hub === SALES_HUB) && (!SALES_TEAM || p.team === SALES_TEAM));
+  if (!L.length) { el.hidden = true; return; }
+  el.hidden = false; el.classList.remove('ld');
+  const sum = k => L.reduce((a, p) => a + p[k], 0), act = p => p.miss + p.stale, tot = sum('tot'), left = sum('left');
+  const need = L.filter(p => act(p) > 0).sort((a, b) => act(b) - act(a) || b.m2act - a.m2act);
+  const G = { TM: need.filter(p => p.role === 'TM'), ST: need.filter(p => p.role !== 'TM') };
+  let tab = ODM_TAB || (topScope() === 'TEAM' ? 'ST' : 'TM'); if (!G[tab].length) tab = tab === 'TM' ? 'ST' : 'TM';
+  const cap = matchMedia('(max-width:699px)').matches ? 3 : 5, rows = ODM_ALL ? G[tab] : G[tab].slice(0, cap);
+  const where = SALES_TEAM || SALES_HUB || am || (topScope() === 'TEAM' ? 'ทีมของคุณ' : topScope() === 'HUB' ? 'Hub ของคุณ' : 'ทั้งหมด');
+  const logTo = ODM.lastLog ? ' · บันทึกถึง ' + new Date(ODM.lastLog).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }) : '';
+  el.innerHTML = `<div class="hd"><h2>ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส</h2><small>${esc(where + logTo)}</small></div>
+    <div class="odm-s"><div><span>ทีมแจ้งเก็บแล้ว</span><b>${pct(tot - left, tot)}%</b><small>เหลือ ${nf(left)} จาก ${nf(tot)}</small></div>
+      <div class="r"><span>ต้องเร่งติดตาม</span><b>${nf(sum('miss') + sum('stale'))}</b><small>ไม่อัปเดต ${nf(sum('stale'))} · ผิดนัด ${nf(sum('miss'))}</small></div>
+      <div class="r"><span>@2MOB ยังไม่จบ</span><b>${nf(sum('m2'))}</b><small>เร่งติดตาม ${nf(sum('m2act'))} ราย</small></div></div>
+    ${need.length ? `<div class="odm-t">${[['TM', 'หัวหน้าทีม'], ['ST', 'พนักงานขาย']].filter(([k]) => G[k].length).map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === tab}">${l} ${G[k].length}</button>`).join('')}</div>
+    ${rows.map((p, i) => `<button class="odm-r" data-i="${i}"><span class="m"><b>${esc(p.n)}</b><em>${esc([ROLE_TH[p.role] || p.role, p.team].filter(Boolean).join(' · '))}</em>
+      <small>${[p.stale && `ไม่อัปเดต ${ODM.staleDays} วันขึ้นไป ${nf(p.stale)}`, p.miss && `ผิดนัด ${nf(p.miss)}`].filter(Boolean).join(' · ')}${p.m2act ? ` · <i>@2MOB ${nf(p.m2act)}</i>` : ''}</small></span>
+      <span class="n"><b>${nf(act(p))}</b><small>จาก ${nf(p.left)} ที่เหลือ</small></span><span aria-hidden="true">→</span></button>`).join('')}
+    ${G[tab].length > cap ? `<button class="odm-m">${ODM_ALL ? 'แสดงน้อยลง' : `ดูทั้งหมด ${G[tab].length} คน`}</button>` : ''}` : '<p class="empty">ไม่มีเคสที่ต้องเร่งติดตามตอนนี้ 👍</p>'}`;
+  el.querySelectorAll('.odm-t button').forEach(b => b.onclick = () => { ODM_TAB = b.dataset.k; ODM_ALL = false; drawOdm(); });
+  el.querySelectorAll('.odm-r').forEach(b => b.onclick = () => { const p = rows[b.dataset.i];
+    try { sessionStorage.setItem('voOdGo', JSON.stringify({ own: p.n, team: p.team })); } catch (e) {}
+    location.href = 'collection.html'; });
+  const more = el.querySelector('.odm-m'); if (more) more.onclick = () => { ODM_ALL = !ODM_ALL; drawOdm(); };
 }
 
 
