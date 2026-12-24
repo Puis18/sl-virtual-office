@@ -209,16 +209,22 @@
   @media (max-width:899px){main.wrap .qsec,main.wrap #hfilter{order:-1}#hfilter:empty{display:none}main.wrap{gap:22px}.quick{grid-template-columns:1fr 1fr;gap:10px}.qk{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}.qk small{font-size:11.5px}}
   /* การ์ด "ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส" (24 ธ.ค. 2569) */
   .odm{overflow:hidden}.odm.ld{min-height:300px}.odm .hd small{color:var(--muted)}
-  .odm-s{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #E6EAF1}.odm-s div{padding:12px 20px;border-right:1px solid #EEF1F5;min-width:0}.odm-s div:last-child{border:0}
-  .odm-s span{display:block;font-size:13px;color:var(--sub)}.odm-s b{font-family:Inter,'Noto Sans Thai',sans-serif;font-size:26px;line-height:1.25;color:var(--navy)}.odm-s .r b{color:var(--red)}.odm-s small{display:block;font-size:12px;color:var(--muted)}
-  .odm-t{display:flex;gap:8px;padding:12px 20px 8px}.odm-t button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;min-height:38px}.odm-t button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
-  .odm-r{display:flex;align-items:center;gap:14px;width:100%;padding:12px 20px;border:0;border-top:1px solid #EEF1F5;background:#fff;text-align:left;font:inherit;color:var(--ink)}.odm-r:hover{background:#F6F8FB}
-  .odm-r .m{flex:1;min-width:0}.odm-r .m b{font-size:15px}.odm-r .m em{font-style:normal;font-size:12px;color:var(--sub);margin-left:6px;white-space:nowrap}.odm-r .m small{display:block;font-size:13px;color:var(--muted)}.odm-r .m small i{font-style:normal;color:var(--red);font-weight:600;white-space:nowrap}
-  .odm-r .n{text-align:right;white-space:nowrap}.odm-r .n b{font-family:Inter,sans-serif;font-size:20px;color:var(--red)}.odm-r .n small{display:block;font-size:11.5px;color:var(--muted)}
+  .odm-s{padding:14px 20px;border-bottom:1px solid #E6EAF1}.odm-s .h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.odm-s .h b{font-family:Inter,'Noto Sans Thai',sans-serif;font-size:40px;line-height:1.1;color:var(--red)}.odm-s .h span{font-size:16px;font-weight:600;color:var(--ink)}
+  .odm-s p{margin:2px 0 10px;font-size:14px;color:var(--sub)}.odm-b{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;background:#E6EAF1}.odm-b i{display:block;min-width:3px}
+  .odm .ok{background:#2E9B63}.odm .on{background:#B9C2D0}.odm .st{background:#E08A1E}.odm .ms{background:var(--red)}
+  .odm-k{list-style:none;margin:10px 0 0;padding:0;font-size:14px;color:var(--ink)}.odm-k li{display:flex;align-items:baseline;gap:8px;padding:4px 0}.odm-k i{flex:none;width:11px;height:11px;border-radius:3px}.odm-k span{flex:1;min-width:0}.odm-k em{font-style:normal;color:var(--sub);white-space:nowrap}.odm-k b{font-family:Inter,sans-serif;font-size:16px;min-width:46px;text-align:right}
+  .odm-k .do{margin-top:4px;padding-top:9px;border-top:1px solid #EEF1F5;font-weight:600;color:var(--navy)}.odm-2{margin:8px 0 0!important;padding:8px 10px;border-radius:6px;background:#FBEFF1;color:var(--ink)!important}.odm-2 b{color:var(--red)}
+  .odm-t{display:flex;gap:8px;padding:12px 20px 4px}.odm-t button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;min-height:38px}.odm-t button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+  .odm-n{margin:0;padding:6px 20px 10px;font-size:13px;color:var(--sub)}
+  .odm-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;width:100%;padding:12px 20px;border:0;border-top:1px solid #EEF1F5;background:#fff;text-align:left;font:inherit;color:var(--ink)}.odm-r:hover{background:#F6F8FB}
+  .odm-r .m b{display:block;font-size:15.5px;line-height:1.35}.odm-r .m small{display:block;font-size:13px;color:var(--sub)}
+  .odm-r .n{text-align:right;white-space:nowrap}.odm-r .n b{display:block;font-family:Inter,sans-serif;font-size:26px;line-height:1.1;color:var(--red)}.odm-r .n small{display:block;font-size:12px;color:var(--sub)}
+  .odm-r .odm-b{grid-column:1/-1;height:8px;margin-top:5px}
   .odm-m{display:block;width:100%;border:0;border-top:1px solid #EEF1F5;background:#F6F8FB;color:var(--navy);font:inherit;font-size:14px;font-weight:600;padding:11px}
-  @media (max-width:699px){main.mh .odm{order:-1}main.mh .odm .hd{padding:8px 12px;flex-direction:column;align-items:flex-start;gap:0}main.mh .odm .hd h2{font-size:14.5px}.odm .hd small{font-size:11px}
-    .odm-s div{padding:7px 10px}.odm-s span{font-size:11px;white-space:nowrap}.odm-s b{font-size:19px}.odm-s small{font-size:10.5px}.odm-t{padding:8px 12px 6px}.odm-t button{font-size:12.5px;padding:4px 12px}
-    .odm-r{padding:8px 12px;gap:10px}.odm-r .m b{font-size:13.5px}.odm-r .m em{font-size:11px}.odm-r .m small{font-size:11.5px}.odm-r .n b{font-size:17px}.odm-r .n small{font-size:10.5px}.odm-m{font-size:12.5px;padding:9px}}
+  @media (min-width:900px){.odm-s{display:grid;grid-template-columns:1fr 1fr;gap:0 36px}.odm-k{margin:0}.odm-s .odm-b+.odm-k{margin-top:10px}.odm-k .do{border:0;margin:0;padding-top:4px}}
+  @media (max-width:699px){main.mh .odm{order:-1}main.mh .odm .hd{padding:8px 12px;flex-direction:column;align-items:flex-start;gap:0}main.mh .odm .hd h2{font-size:15px}.odm .hd small{font-size:12px}
+    .odm-s{padding:10px 12px}.odm-s .h b{font-size:34px}.odm-s .h span{font-size:15px}.odm-s p{font-size:13px;margin-bottom:8px}.odm-k{font-size:13px;margin-top:8px}.odm-k li{padding:3px 0}.odm-k b{font-size:15px;min-width:38px}
+    .odm-t{padding:10px 12px 2px}.odm-t button{font-size:13px;padding:4px 14px}.odm-n{padding:5px 12px 8px;font-size:12px}.odm-r{padding:10px 12px}.odm-r .m b{font-size:14px}.odm-r .m small{font-size:12px}.odm-r .n b{font-size:23px}.odm-r .n small{font-size:11.5px}.odm-m{font-size:13px;padding:10px}}
   .qk.more{border-style:dashed}@media (max-width:899px){.qk.more{justify-content:center}}
   #mnav button{position:relative}.nv{position:relative}
   .bdg{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:700;line-height:18px;text-align:center}
@@ -585,7 +591,7 @@ function viewLobby(me, profile) {
 
 /* ---------- การ์ด "ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส" (TM ขึ้นไป · 24 ธ.ค. 2569) ----------
    ตัวเลขรายพนักงานจากหลังบ้านติดตามหนี้ (od-master · Monitor.gs) คัดตามสิทธิ์ที่เซิร์ฟเวอร์ ไม่มีข้อมูลลูกค้า
-   แตะชื่อ → collection.html เปิดเฉพาะเคสที่ต้องเร่งติดตามของคนนั้น · หลังบ้านไม่ตอบหรือยังไม่รองรับ = ซ่อนการ์ด */
+   แตะแถว → collection.html เปิดเฉพาะเคสที่ต้องเร่งติดตามของทีมหรือคนนั้น · หลังบ้านไม่ตอบหรือยังไม่รองรับ = ซ่อนการ์ด */
 const ODM_URL = 'https://script.google.com/macros/s/AKfycbzo5FBSzCbaix26haBGUq4Wfdri3Uw18Do2gkq7ejjELYJzCkDN8KoaTbgthsrqUW2FVA/exec';
 let ODM = null, ODM_AT = 0, ODM_TAB = '', ODM_ALL = false, ODM_P = null;
 async function loadOdm() {
@@ -606,29 +612,37 @@ function drawOdm() {
   const L = ODM.people.filter(p => (!am || p.am === am) && (!SALES_HUB || p.hub === SALES_HUB) && (!SALES_TEAM || p.team === SALES_TEAM));
   if (!L.length) { el.hidden = true; return; }
   el.hidden = false; el.classList.remove('ld');
-  const sum = k => L.reduce((a, p) => a + p[k], 0), act = p => p.miss + p.stale, tot = sum('tot'), left = sum('left');
-  const need = L.filter(p => act(p) > 0).sort((a, b) => act(b) - act(a) || b.m2act - a.m2act);
-  const G = { TM: need.filter(p => p.role === 'TM'), ST: need.filter(p => p.role !== 'TM') };
-  let tab = ODM_TAB || (SALES_TEAM || topScope() === 'TEAM' ? 'ST' : 'TM'); if (!G[tab].length) tab = tab === 'TM' ? 'ST' : 'TM';
+  // แบบอ่านแล้วรู้ว่าต้องทำอะไร (คุณปุ้ยสั่ง 24 ธ.ค. 2569): ทีม = รวมเคสของ TM และพนักงานในทีม ผลรวมทุกแถวจึงเท่ากับเลขใหญ่ด้านบน
+  const t = odlSum(L), need = odlAct(t), G = { TEAM: odlData(L, 'TEAM').rows, ST: odlData(L, 'ST').rows }, one = new Set(L.map(p => p.team)).size < 2;
+  let tab = one ? 'ST' : ODM_TAB || 'TEAM'; if (!G[tab].length) tab = 'TEAM';
   const cap = matchMedia('(max-width:699px)').matches ? 3 : 5, rows = ODM_ALL ? G[tab] : G[tab].slice(0, cap);
   // หัวการ์ดเปลี่ยนตามตัวกรองและแท็บ (คุณปุ้ยสั่ง 24 ธ.ค. 2569) เช่น "ติดตามหนี้ H21: พนักงานที่ต้องโฟกัส"
   const flt = SALES_TEAM || SALES_HUB || SALES_AM;
-  const title = 'ติดตามหนี้' + (flt ? ' ' + flt : '') + (need.length ? (tab === 'TM' ? ': ทีมที่ต้องโฟกัส' : ': พนักงานที่ต้องโฟกัส') : '');
+  const title = 'ติดตามหนี้' + (flt ? ' ' + flt : '') + (need ? (tab === 'TEAM' ? ': ทีมที่ต้องโฟกัส' : ': พนักงานที่ต้องโฟกัส') : '');
   const where = flt ? '' : am || (topScope() === 'TEAM' ? 'ทีมของคุณ' : topScope() === 'HUB' ? 'Hub ของคุณ' : 'ทั้งหมด');
   const logTo = ODM.lastLog ? 'บันทึกถึง ' + new Date(ODM.lastLog).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }) : '';
+  const seg = L2 => L2.filter(x => x[1] > 0).map(([c, n]) => `<i class="${c}" style="flex:${n} 0 0"></i>`).join('');
+  const area = c => { const n = ((SALES && SALES.teams || []).find(x => x.code === c) || {}).name; return n && n !== c ? (n.startsWith(c) ? n : c + ' ' + n) : c; };
+  const stN = G.ST.reduce((a, p) => a + odlAct(p), 0);
+  const note = 'เลขแดงคือรายที่ต้องเร่งติดตาม แตะเพื่อดูรายชื่อลูกค้า' + (tab === 'ST' && !one && stN < need ? `<br>เคสของพนักงานขาย ${nf(stN)} ราย อีก ${nf(need - stN)} ราย TM ดูแล (เคส Dealer และคนที่ลาออก)` : '');
   el.innerHTML = `<div class="hd"><h2>${esc(title)}</h2><small>${esc([where, logTo].filter(Boolean).join(' · '))}</small></div>
-    <div class="odm-s"><div><span>ทีมแจ้งเก็บแล้ว</span><b>${pct(tot - left, tot)}%</b><small>เหลือ ${nf(left)} จาก ${nf(tot)}</small></div>
-      <div class="r"><span>ต้องเร่งติดตาม</span><b>${nf(sum('miss') + sum('stale'))}</b><small>ไม่อัปเดต&nbsp;${nf(sum('stale'))} · ผิดนัด&nbsp;${nf(sum('miss'))}</small></div>
-      <div class="r"><span>@2MOB ยังไม่จบ</span><b>${nf(sum('m2'))}</b><small>เร่งติดตาม ${nf(sum('m2act'))} ราย</small></div></div>
-    ${need.length ? `<div class="odm-t">${[['TM', 'หัวหน้าทีม'], ['ST', 'พนักงานขาย']].filter(([k]) => G[k].length).map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === tab}">${l} ${G[k].length}</button>`).join('')}</div>
-    ${rows.map((p, i) => `<button class="odm-r" data-i="${i}"><span class="m"><b>${esc(p.n)}</b><em>${esc([ROLE_TH[p.role] || p.role, p.team].filter(Boolean).join(' · '))}</em>
-      <small>${[p.stale && `ไม่อัปเดต ${ODM.staleDays} วันขึ้นไป ${nf(p.stale)}`, p.miss && `ผิดนัด ${nf(p.miss)}`].filter(Boolean).join(' · ')}${p.m2act ? ` · <i>@2MOB ${nf(p.m2act)}</i>` : ''}</small></span>
-      <span class="n"><b>${nf(act(p))}</b><small>จาก ${nf(p.left)} ที่เหลือ</small></span><span aria-hidden="true">→</span></button>`).join('')}
-    ${G[tab].length > cap ? `<button class="odm-m">${ODM_ALL ? 'แสดงน้อยลง' : `ดูทั้งหมด ${G[tab].length} คน`}</button>` : ''}` : '<p class="empty">ไม่มีเคสที่ต้องเร่งติดตามตอนนี้ 👍</p>'}
-    ${need.length ? '<div class="odm-l"><button class="lsbtn" id="odmls">📸 ส่งสรุปติดตามหนี้เข้าไลน์</button></div>' : ''}`;
+    <div class="odm-s"><div><div class="h"><b>${nf(need)}</b><span>ราย ต้องเร่งติดตาม</span></div>
+        <p>จากลูกค้าค้างชำระรอบนี้ ${nf(t.tot)} ราย</p>
+        <div class="odm-b" aria-hidden="true">${seg([['ok', t.tot - t.left], ['on', t.left - need], ['st', t.stale], ['ms', t.miss]])}</div>
+        <ul class="odm-k"><li><i class="ok"></i><span>ทีมแจ้งเก็บแล้ว</span><b>${nf(t.tot - t.left)}</b></li><li><i class="on"></i><span>ยังไม่ชำระ มีบันทึกใหม่หรือมีนัดแล้ว</span><b>${nf(t.left - need)}</b></li></ul></div>
+      ${need ? `<div><ul class="odm-k"><li class="do">ต้องเร่งติดตาม ${nf(need)} ราย ทำอะไรต่อ</li>
+        ${t.stale ? `<li><i class="st"></i><span>ไม่มีบันทึกใหม่ ${ODM.staleDays} วันขึ้นไป<br><em>โทรหาลูกค้า แล้วบันทึกผล</em></span><b>${nf(t.stale)}</b></li>` : ''}
+        ${t.miss ? `<li><i class="ms"></i><span>ผิดนัดชำระ<br><em>โทรทวง แล้วนัดวันใหม่</em></span><b>${nf(t.miss)}</b></li>` : ''}</ul>
+        ${t.m2act ? `<p class="odm-2">ใน ${nf(need)} รายนี้เป็น @2MOB <b>${nf(t.m2act)}</b> ราย ควรตามก่อน</p>` : ''}</div>` : ''}</div>
+    ${need ? `${one ? '' : `<div class="odm-t">${[['TEAM', 'รายทีม'], ['ST', 'รายพนักงาน']].filter(([k]) => G[k].length).map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === tab}">${l}</button>`).join('')}</div>`}
+    <p class="odm-n">${note}</p>
+    ${rows.map((p, i) => `<button class="odm-r" data-i="${i}"><span class="m"><b>${esc(tab === 'TEAM' ? area(p.code) : p.n)}</b><small>${esc(tab === 'TEAM' ? (p.tm ? 'TM ' + p.tm : '') : [ROLE_TH[p.role] || p.role, one ? '' : area(p.team)].filter(Boolean).join(' · '))}</small></span>
+      <span class="n"><b>${nf(odlAct(p))}</b><small>จาก ${nf(p.left)} ที่ยังไม่ชำระ</small></span><span class="odm-b" aria-hidden="true">${seg([['st', p.stale], ['ms', p.miss], ['', p.left - odlAct(p)]])}</span></button>`).join('')}
+    ${G[tab].length > cap ? `<button class="odm-m">${ODM_ALL ? 'แสดงน้อยลง' : `ดูทั้งหมด ${G[tab].length} ${tab === 'TEAM' ? 'ทีม' : 'คน'}`}</button>` : ''}` : '<p class="empty">ไม่มีเคสที่ต้องเร่งติดตามตอนนี้ 👍</p>'}
+    ${need ? '<div class="odm-l"><button class="lsbtn" id="odmls">📸 ส่งสรุปติดตามหนี้เข้าไลน์</button></div>' : ''}`;
   el.querySelectorAll('.odm-t button').forEach(b => b.onclick = () => { ODM_TAB = b.dataset.k; ODM_ALL = false; drawOdm(); });
   el.querySelectorAll('.odm-r').forEach(b => b.onclick = () => { const p = rows[b.dataset.i];
-    try { sessionStorage.setItem('voOdGo', JSON.stringify({ own: p.n, team: p.team })); } catch (e) {}
+    try { sessionStorage.setItem('voOdGo', JSON.stringify(tab === 'TEAM' ? { own: '', team: p.code } : { own: p.n, team: p.team })); } catch (e) {}
     location.href = 'collection.html'; });
   const ls = document.getElementById('odmls'); if (ls) ls.onclick = () => odmLine(L, tab, flt || am);
   const more = el.querySelector('.odm-m'); if (more) more.onclick = () => { ODM_ALL = !ODM_ALL; drawOdm(); };
@@ -649,7 +663,7 @@ function odlData(L, key) {   // key: 'TEAM' | 'ST' | 'P<ลำดับใน L>
     : L.filter(p => one || p.role !== 'TM');   // กรองถึงทีมเดียว = นับ TM ด้วย ให้ครบทั้งทีม
   return { kind: key, one, sum: key === 'TEAM' ? odlSum(L) : odlSum(list), rows: list.filter(p => odlAct(p) > 0).sort((a, b) => odlAct(b) - odlAct(a) || b.m2act - a.m2act) };
 }
-const odlWhy = p => [p.stale && `ไม่อัปเดต ${ODM.staleDays} วันขึ้นไป ${nf(p.stale)}`, p.miss && `ผิดนัด ${nf(p.miss)}`].filter(Boolean).join(' · ');
+const odlWhy = p => [p.stale && `ไม่มีบันทึกใหม่ ${ODM.staleDays} วันขึ้นไป ${nf(p.stale)}`, p.miss && `ผิดนัด ${nf(p.miss)}`].filter(Boolean).join(' · ');
 function odlMsg(d, where, call, nick) {
   const n = odlAct(d.sum), m2 = d.sum.m2act ? ` ในนี้เป็น @2MOB ${nf(d.sum.m2act)} ราย` : '';
   if (d.kind === 'P') return `@${nick(d.p.n)} (${d.p.team})\nมีเคสที่ต้องเร่งติดตาม ${nf(n)} ราย จากที่เหลือ ${nf(d.sum.left)} ราย\n${odlWhy(d.sum)}${m2 ? '\n' + m2.trim() : ''}\n\nฝากติดตามและบันทึกผลในหน้าติดตามหนี้ด้วยครับ`;
@@ -668,8 +682,8 @@ function odlCard(d, where, nick) {
   return `<div class="bt"><b>ใบติดตามหนี้</b><span>${f({ weekday: 'short' })} ${f({ day: 'numeric', month: 'short' })}</span></div>
     <div class="bh"><h3>${esc(head)}</h3><p>${esc(sub.concat(logTo).filter(Boolean).join(' · '))}</p>
       <div class="big"><div><small>ต้องเร่งติดตาม</small><b>${nf(odlAct(s))}</b><small>จาก ${nf(s.left)} รายที่เหลือ</small></div><div class="hr"><small>ทีมแจ้งเก็บแล้ว</small><b>${pct(s.tot - s.left, s.tot)}%</b><small>${nf(s.tot - s.left)} จาก ${nf(s.tot)} ราย</small></div></div>
-      <div class="m3"><div><span>ไม่อัปเดต ${ODM.staleDays} วันขึ้นไป</span><b>${nf(s.stale)}</b></div><div><span>ผิดนัด</span><b>${nf(s.miss)}</b></div><div><span>@2MOB ต้องเร่ง</span><b>${nf(s.m2act)}</b></div></div></div>
-    ${cut.length ? `<div class="bs"><table><thead><tr><th>${d.kind === 'TEAM' ? 'ทีม (TM)' : 'พนักงาน'}</th><th>ไม่อัปเดต</th><th>ผิดนัด</th><th>@2MOB</th><th>ต้องเร่ง</th></tr></thead><tbody>${cut.map(r => `<tr><td>${d.kind === 'TEAM' ? esc(r.code) + (r.tm ? ' · ' + esc(nick(r.tm)) : '') : esc(r.n) + `<small>${esc(!d.one ? r.team : r.role === 'TM' ? 'TM' : '')}</small>`}</td><td>${nf(r.stale)}</td><td>${nf(r.miss)}</td><td>${nf(r.m2act)}</td><td class="t">${nf(odlAct(r))}</td></tr>`).join('')}</tbody></table>${more > 0 ? `<p>และอีก ${nf(more)} ${d.kind === 'TEAM' ? 'ทีม' : 'คน'}</p>` : ''}</div>` : ''}
+      <div class="m3"><div><span>ไม่มีบันทึก ${ODM.staleDays} วันขึ้นไป</span><b>${nf(s.stale)}</b></div><div><span>ผิดนัด</span><b>${nf(s.miss)}</b></div><div><span>@2MOB ต้องเร่ง</span><b>${nf(s.m2act)}</b></div></div></div>
+    ${cut.length ? `<div class="bs"><table><thead><tr><th>${d.kind === 'TEAM' ? 'ทีม (TM)' : 'พนักงาน'}</th><th>ไม่มีบันทึก</th><th>ผิดนัด</th><th>@2MOB</th><th>ต้องเร่ง</th></tr></thead><tbody>${cut.map(r => `<tr><td>${d.kind === 'TEAM' ? esc(r.code) + (r.tm ? ' · ' + esc(nick(r.tm)) : '') : esc(r.n) + `<small>${esc(!d.one ? r.team : r.role === 'TM' ? 'TM' : '')}</small>`}</td><td>${nf(r.stale)}</td><td>${nf(r.miss)}</td><td>${nf(r.m2act)}</td><td class="t">${nf(odlAct(r))}</td></tr>`).join('')}</tbody></table>${more > 0 ? `<p>และอีก ${nf(more)} ${d.kind === 'TEAM' ? 'ทีม' : 'คน'}</p>` : ''}</div>` : ''}
     <div class="bf">ต้องเร่งติดตาม = ยังไม่ชำระ และผิดนัด หรือไม่มีบันทึกใหม่ ${ODM.staleDays} วันขึ้นไป${d.kind === 'TEAM' ? ' · นับรวมเคสของ TM และพนักงานในทีม' : ''} · SCAP ออฟฟิศ</div>`;
 }
 async function odmLine(L, tab, where0) {
@@ -678,7 +692,7 @@ async function odmLine(L, tab, where0) {
   const ppl = L.map((p, i) => ({ p, i })).filter(x => odlAct(x.p) > 0).sort((a, b) => odlAct(b.p) - odlAct(a.p));
   lsSheet({ title: `ส่งสรุปติดตามหนี้ ${where} เข้าไลน์`, alt: 'รูปสรุปติดตามหนี้', file: `ติดตามหนี้-${where}`,
     pick: `<label class="odl-p" for="odlsel">สรุปแบบ<select id="odlsel">${many ? `<option value="TEAM">รายทีม</option>` : ''}<option value="ST">รายพนักงาน</option><optgroup label="ส่งให้ทีละคน">${ppl.map(x => `<option value="P${x.i}">${esc(x.p.n)} · ${esc(x.p.team)} (${nf(odlAct(x.p))})</option>`).join('')}</optgroup></select></label>` });
-  const sel = document.getElementById('odlsel'); sel.value = many && tab === 'TM' ? 'TEAM' : 'ST';
+  const sel = document.getElementById('odlsel'); sel.value = many && tab === 'TEAM' ? 'TEAM' : 'ST';
   if (!odlData(L, sel.value).rows.length) sel.value = many ? 'TEAM' : 'ST';
   const roster = RANK[topScope()] >= RANK.HUB ? await lsRoster() : null;   // ชื่อเล่นเรียกได้ตั้งแต่ Hub RM · TM ใช้ชื่อต้น
   if (!sel.isConnected) return;
@@ -1179,6 +1193,7 @@ function applyTargets(S) {
 async function loadSales(top) {
   try {
     SALES = applyTargets(SALES || await api('sales'));
+    if (ODM) drawOdm();   // ได้ชื่อพื้นที่ของแต่ละทีมมาแล้ว ใส่ต่อท้ายรหัสทีม
     const s = scoped(SALES), p = pct(s.mtd.apps, s.target);
     const hf = document.getElementById('hfilter');
     if (hf && SALES.scope !== 'SELF') {
