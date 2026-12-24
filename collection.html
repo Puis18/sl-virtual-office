@@ -722,8 +722,8 @@ function onData(res){
 /* เปิดจากการ์ด "ทีมและพนักงานที่ต้องโฟกัส" บนหน้าแรกออฟฟิศ → เข้ารายการของคนนั้นเลย (ส่งผ่าน sessionStorage ชื่อจึงไม่ติดไปในลิงก์ · ใช้ครั้งเดียว) */
 function fromOffice(){
   let g=null; try{ g=JSON.parse(sessionStorage.getItem('voOdGo')||'null'); sessionStorage.removeItem('voOdGo'); }catch(e){}
-  if(!g||!g.own) return;
-  if(OD_DATA.some(r=>r.own===g.own&&(!g.team||r.teamCode===g.team))){ state.own=String(g.own); state.team=String(g.team||''); state.status='ACT'; state.tab='work'; }
+  if(!g||!(g.own||g.team)) return;   // own ว่าง = ทั้งทีม
+  if(OD_DATA.some(r=>(!g.own||r.own===g.own)&&(!g.team||r.teamCode===g.team))){ state.own=String(g.own||''); state.team=String(g.team||''); state.status='ACT'; state.tab='work'; }
 }
 
 /* ===== รอบบิลปัจจุบัน: นับผลติดตามเฉพาะที่บันทึกตั้งแต่วันที่ 1 ของเดือนข้อมูล =====
