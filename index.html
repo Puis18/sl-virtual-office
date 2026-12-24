@@ -534,7 +534,7 @@ function viewLobby(me, profile) {
       <div class="kpi"><span id="kl1">เติบโตจากเดือนก่อน</span><b id="k1" style="color:var(--ink)">—</b><small class="sub" id="ks1"></small></div>
     </section>
     <section class="card fcard"><div class="hd"><h2>เรื่องที่ต้องดูวันนี้</h2><small style="color:var(--muted)">จากผลงานถึงเมื่อวาน · อัปเดตทุกเช้า</small></div><div id="focus"><p class="empty">กำลังตรวจข้อมูล…</p></div></section>
-    ${RANK[top] >= RANK.TEAM ? '<section class="card odm ld" id="odm" aria-label="ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส"><div class="hd"><h2>ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส</h2></div><p class="empty">กำลังโหลด…</p></section>' : ''}
+    ${RANK[top] >= RANK.TEAM ? '<section class="card odm ld" id="odm" aria-label="ติดตามหนี้"><div class="hd"><h2>ติดตามหนี้</h2></div><p class="empty">กำลังโหลด…</p></section>' : ''}
     <section class="qsec"><div class="sec-h"><h2>ทางลัด</h2></div><div class="quick">
       ${top !== 'SELF' ? `<button class="qk" id="qDash"><i style="background:var(--navy)">${ico('dash', 20)}</i><span><b>Dashboard Daily</b><small>ตามสิทธิ์ของคุณ</small></span></button>
       ${canV2() ? `<button class="qk" id="qDash2"><i style="background:var(--red)">${ico('dash', 20)}</i><span><b>Dashboard V2</b><small>ภาพรวม · ทีม · พนักงาน · Incentive</small></span></button>` : ''}` : ''}
@@ -599,11 +599,14 @@ function drawOdm() {
   const sum = k => L.reduce((a, p) => a + p[k], 0), act = p => p.miss + p.stale, tot = sum('tot'), left = sum('left');
   const need = L.filter(p => act(p) > 0).sort((a, b) => act(b) - act(a) || b.m2act - a.m2act);
   const G = { TM: need.filter(p => p.role === 'TM'), ST: need.filter(p => p.role !== 'TM') };
-  let tab = ODM_TAB || (topScope() === 'TEAM' ? 'ST' : 'TM'); if (!G[tab].length) tab = tab === 'TM' ? 'ST' : 'TM';
+  let tab = ODM_TAB || (SALES_TEAM || topScope() === 'TEAM' ? 'ST' : 'TM'); if (!G[tab].length) tab = tab === 'TM' ? 'ST' : 'TM';
   const cap = matchMedia('(max-width:699px)').matches ? 3 : 5, rows = ODM_ALL ? G[tab] : G[tab].slice(0, cap);
-  const where = SALES_TEAM || SALES_HUB || am || (topScope() === 'TEAM' ? 'ทีมของคุณ' : topScope() === 'HUB' ? 'Hub ของคุณ' : 'ทั้งหมด');
-  const logTo = ODM.lastLog ? ' · บันทึกถึง ' + new Date(ODM.lastLog).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }) : '';
-  el.innerHTML = `<div class="hd"><h2>ติดตามหนี้: ทีมและพนักงานที่ต้องโฟกัส</h2><small>${esc(where + logTo)}</small></div>
+  // หัวการ์ดเปลี่ยนตามตัวกรองและแท็บ (คุณปุ้ยสั่ง 24 ธ.ค. 2569) เช่น "ติดตามหนี้ H21: พนักงานที่ต้องโฟกัส"
+  const flt = SALES_TEAM || SALES_HUB || SALES_AM;
+  const title = 'ติดตามหนี้' + (flt ? ' ' + flt : '') + (need.length ? (tab === 'TM' ? ': ทีมที่ต้องโฟกัส' : ': พนักงานที่ต้องโฟกัส') : '');
+  const where = flt ? '' : am || (topScope() === 'TEAM' ? 'ทีมของคุณ' : topScope() === 'HUB' ? 'Hub ของคุณ' : 'ทั้งหมด');
+  const logTo = ODM.lastLog ? 'บันทึกถึง ' + new Date(ODM.lastLog).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }) : '';
+  el.innerHTML = `<div class="hd"><h2>${esc(title)}</h2><small>${esc([where, logTo].filter(Boolean).join(' · '))}</small></div>
     <div class="odm-s"><div><span>ทีมแจ้งเก็บแล้ว</span><b>${pct(tot - left, tot)}%</b><small>เหลือ ${nf(left)} จาก ${nf(tot)}</small></div>
       <div class="r"><span>ต้องเร่งติดตาม</span><b>${nf(sum('miss') + sum('stale'))}</b><small>ไม่อัปเดต&nbsp;${nf(sum('stale'))} · ผิดนัด&nbsp;${nf(sum('miss'))}</small></div>
       <div class="r"><span>@2MOB ยังไม่จบ</span><b>${nf(sum('m2'))}</b><small>เร่งติดตาม ${nf(sum('m2act'))} ราย</small></div></div>
