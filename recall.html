@@ -183,7 +183,12 @@ async function call(action,extra){
 async function load(){
  D=await call('rcData');by={};TM={};D.teams.forEach(t=>TM[t.code]=t);
  C=D.cases.map(r=>{const c={};D.head.forEach((h,i)=>c[h]=r[i]);c.id=String(c.contractNo);c.x=D.st[c.id]||{st:'new'};if(!c.tm&&TM[c.teamCode])c.tm=TM[c.teamCode].tm;by[c.id]=c;return c});
- undraft();if(!tab)tab=D.me.top=='SELF'?'me':'ov';$('load').hidden=true;$('app').hidden=false;draw();hqLoad()}
+ undraft();if(!tab)tab=D.me.top=='SELF'?'me':'ov';const g=fromHome();$('load').hidden=true;$('app').hidden=false;draw();if(g&&g.line)lsOpen();hqLoad()}
+function fromHome(){   // เปิดจากงานด่วนบนหน้าแรกออฟฟิศ: เข้ารายชื่อตามสถานะและทีมที่แตะ (ใช้ครั้งเดียว)
+ let g=null;try{g=JSON.parse(sessionStorage.getItem('voRcGo')||'null');sessionStorage.removeItem('voRcGo')}catch(e){}if(!g)return;
+ if(D.me.top=='SELF'){if(g.st)vMine.f=S[g.st]?g.st:'appt';return}
+ const has=(k,v)=>!!v&&C.some(c=>own(c)&&c[k]==v);if(has('am',g.am))amv=g.am;if(has('hub',g.hub))hub=g.hub;if(has('teamCode',g.team))team=g.team;gb=hub&&!team?'team':'';
+ if(g.st&&(S[g.st]||SP[g.st])){tab='li';F.st=g.st;if(g.st=='none')pick=new Set}else if(g.tab=='dl')tab='dl';return g}
 async function hqLoad(){   // อ่านไฟล์ส่วนกลางใช้เวลา จึงโหลดทีหลัง หน้าหลักใช้งานได้ก่อน
  if(D.me.top=='SELF')return;const d=D;let j;try{j=await call('rcHq')}catch(e){return}if(!j||D!==d)return;
  D.hq=j;C.forEach(c=>c.hq=j.m[c.id]);const w=()=>{if(D!==d)return;const a=document.activeElement;if(busy||(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))return setTimeout(w,2000);draw()};w()}
