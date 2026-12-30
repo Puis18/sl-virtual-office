@@ -225,6 +225,8 @@ textarea{padding:10px;min-height:76px;resize:vertical}
 .bk.OD1{background:var(--od1)}.bk.OD2{background:var(--od2)}.bk.OD3{background:var(--od3)}.bk.NPL{background:var(--npl)}
 .bk.st{background:var(--chip);color:var(--muted)}
 .bk.m2{background:var(--bad);color:#fff}
+.bk.cry{background:#5b2a86;color:#fff}
+.bk.cryq{background:transparent;color:var(--ink);border:1px dashed var(--muted)}
 .bk.m2s{background:var(--warn-f);color:#fff}
 .bk.m2late{background:#7a0f0f;color:#fff}
 .phbtn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:44px;cursor:pointer}
@@ -499,6 +501,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
       <div class="fld" id="fldCyc"><span class="lab">รอบดิว</span><div class="seg" data-seg="cyc"></div></div>
       <div class="fld"><span class="lab">ผู้ขาย</span><div class="seg" data-seg="stype"></div></div>
       <div class="fld" id="fldM2"><span class="lab">เกณฑ์ OD1+@2MOB</span><div class="seg" data-seg="m2"></div></div>
+      <div class="fld" id="fldCarry"><span class="lab">ค้างมาจากเดือนก่อน</span><div class="seg" data-seg="carry"></div></div>
       <div class="fld" id="fldDev"><span class="lab">เครื่อง</span><div class="seg" data-seg="dev"></div></div>
       <div class="fld" id="fldOd"><span class="lab">ชนิด OD</span><div class="seg" data-seg="od"></div></div>
       <div class="fld" id="fldBucket"><span class="lab">Bucket</span><div class="seg" data-seg="bucket"></div></div>
@@ -629,7 +632,7 @@ const HUB_NONE='__NONE__', hubKey=r=>r.hub||HUB_NONE;   // บัญชีที
 
 let OD_DATA=[], LOGS={}, ACKS={}, META={}, EXTRA=0, CYCLE_START='', USERS=[], editUser=null, curId=null, EF={};
 const STL={Staff:'Staff',Dealer:'Dealer'};
-const state={tab:'overview',gview:'need',am:'ALL',hub:'',bu:'ALL',stype:'ALL',dev:'ALL',m2:'ALL',cyc:'ALL',od:'ALL',team:'',own:'',staff:'',bucket:'',status:'',remain:'',search:'',grp:'team',gsort:'cnt',lsort:'prio',limit:PAGE,gexp:false};
+const state={tab:'overview',gview:'need',am:'ALL',hub:'',bu:'ALL',stype:'ALL',dev:'ALL',m2:'ALL',carry:'ALL',cyc:'ALL',od:'ALL',team:'',own:'',staff:'',bucket:'',status:'',remain:'',search:'',grp:'team',gsort:'cnt',lsort:'prio',limit:PAGE,gexp:false};
 const DEFAULT_STATE=JSON.parse(JSON.stringify(state));
 let AMS=[], BUS=[], CYCS=[], HAS_REMAIN=false, HAS_NEW=false;
 const cycOf=r=>String(parseInt(r.dueDay,10)||0);   // รอบดิว = วันดิวของสัญญา (1, 10, …)
@@ -669,6 +672,10 @@ const m2Sz=r=>m2Open(r) && r.device==='Apple' && (r._st==='SEIZE'||r._st==='SHIP
 const m2SzTag=r=>{ if(!m2Sz(r)) return '';
   if(r._st==='SHIP') return '<span class="bk m2s">ส่งเครื่องแล้ว · รอ TM ตรวจ</span>';
   return szHrs(r)>24?'<span class="bk m2late">ยึดแล้ว · ส่งเครื่องเกิน 24 ชม.</span>':'<span class="bk m2s">ยึดแล้ว · ส่งเครื่องภายใน 24 ชม.</span>'; };
+/* ค้างข้ามเดือน (คอลัมน์ carry / carryChk ใน OD_Master): carry = เดือนที่เริ่มค้าง · carryChk = Y คือไม่อยู่ในไฟล์รอบใหม่ ยอดเป็นค่าประมาณ รอทีมยืนยัน */
+const carryTag=r=>r.carry?`<span class="bk cry">ค้างจาก ${esc(thMon(r.carry))}</span>${r.carryChk?'<span class="bk cryq">รอยืนยันยอด</span>':''}`:'';
+const TH_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const thMon=ym=>TH_MON[+String(ym).slice(5,7)-1]||'';
 function normLog(o){ return {ts:o.ts, by:o.by, status:o.status, channel:o.channel, date:o.apptDate||'', amt:num(o.apptAmt), note:o.note||'', trk:String(o.tracking||''), ph:String(o.photo||'')}; }
 function onData(res){
   META=res.meta||{};
@@ -683,7 +690,7 @@ function onData(res){
     asOf:String(m.asOf||m.dataDate||m.snapshotDate||m.snapshot_date||'').trim(),
     hub:String(m.hub||'').trim(), hubName:String(m.hubName||'').trim(), hubMgr:String(m.hubMgr||'').trim(),
     staffType:(String(m.staffType||m.staff_type||'Staff').trim()==='Dealer'?'Dealer':'Staff'),
-    device:devOf(m.device), own:String(m.own||'')
+    device:devOf(m.device), carry:ymOf(m.carry), carryChk:String(m.carryChk||'').trim()==='Y', own:String(m.own||'')
   }));
   const _rd = META.reportDate || today();
   const _td = today();
@@ -698,6 +705,7 @@ function onData(res){
     let add=dueSince(r.dueDay,_rd,_td);
     let ti=Math.abs(r.overdueInst||0)+add;
     if(r.remainTerm>0 && ti>r.remainTerm){ ti=r.remainTerm; add=Math.max(0,ti-Math.abs(r.overdueInst||0)); }
+    if(r.carry && r.installment>0) ti=Math.max(ti,Math.round(r._oa/r.installment)+add);   // ไฟล์ Lock เขียนงวดค้าง 1 ทุกแถว แม้ยอดค้างเป็น 2 งวด
     r._add=add; r._tgtInst=ti; r._tgtAmt=r._oa+add*(r.installment||0);
     if(ti>0) r.bucket = ti===1?'OD1' : ti===2?'OD2' : ti===3?'OD3' : 'NPL';
     r.mob2 = ymOf(r.dueMonth)===MOB2_YM;
@@ -799,6 +807,7 @@ function filtered(skip){
     if(skip!=='stype' && state.stype!=='ALL' && r.staffType!==state.stype) return false;
     if(skip!=='dev' && state.dev!=='ALL' && r.device!==state.dev) return false;
     if(skip!=='m2' && state.m2==='Y' && !r.mob2) return false;
+    if(skip!=='carry' && state.carry==='Y' && !r.carry) return false;
     if(skip!=='cyc' && state.cyc!=='ALL' && cycOf(r)!==state.cyc) return false;
     if(skip!=='od' && state.od==='NEW' && !r.newOD) return false;
     if(skip!=='remain' && !matchRemain(r)) return false;
@@ -825,7 +834,7 @@ function keepScope(){
 }
 function clearFilters(){
   state.team=state.own=state.staff=state.bucket=state.status=state.remain=state.search='';
-  state.od='ALL'; state.bu='ALL'; state.am='ALL'; state.stype='ALL'; state.dev='ALL'; state.m2='ALL'; state.cyc='ALL'; state.hub='';
+  state.od='ALL'; state.bu='ALL'; state.am='ALL'; state.stype='ALL'; state.dev='ALL'; state.m2='ALL'; state.carry='ALL'; state.cyc='ALL'; state.hub='';
   state.limit=PAGE; $('#q').value='';
   render();
 }
@@ -839,6 +848,7 @@ function activeFilters(){
   if(state.stype!=='ALL') c.push([STL[state.stype]||state.stype,()=>{state.stype='ALL';}]);
   if(state.dev!=='ALL') c.push([state.dev,()=>{state.dev='ALL';}]);
   if(state.m2==='Y') c.push(['@2MOB รอบนี้',()=>{state.m2='ALL';}]);
+  if(state.carry==='Y') c.push(['ค้างจากเดือนก่อน',()=>{state.carry='ALL';}]);
   if(state.cyc!=='ALL') c.push(['ดิว '+state.cyc,()=>{state.cyc='ALL';}]);
   if(state.od==='NEW') c.push(['New OD',()=>{state.od='ALL';}]);
   if(state.remain) c.push(['งวดคงเหลือ '+(REMAINLAB[state.remain]||state.remain),()=>{state.remain='';}]);
@@ -918,6 +928,7 @@ function renderM2(box){
   const pct=x=>(x*100).toFixed(2)+'%';
   const list=all.filter(o=>o.od>0).map(o=>(o.p=o.base?o.od/o.base:1,o.need=o.base?m2Need(o.od,o.base):o.od,o)).sort((a,b)=>(b.need-a.need)||(b.p-a.p));
   const pass=all.filter(o=>o.base>0&&o.od/o.base<M2_Y).length, nb=all.filter(o=>o.base>0).length;
+  const cr=filtered('carry').filter(r=>r.carry===MOB2_YM&&m2Open(r)), CN=cr.length, CQ=cr.filter(r=>r.carryChk).length;
   const shown=state.m2exp?list:list.slice(0,6);
   const gl={team:'ทีม',staff:'คน',hub:'HUB'}[g];
   const w=Math.min(100,p/0.12*100);
@@ -928,6 +939,7 @@ function renderM2(box){
       <div style="text-align:right"><span class="pill ${({g:'g',w:'w',b:'blk'})[m2Tone(p)]}">${m2Lab(p)}</span><small style="margin-top:6px">${need?'ต้องเก็บอีก <b style="color:var(--bad)">'+need.toLocaleString()+'</b> ราย ให้ต่ำกว่า 2.53%':'ต่ำกว่า 2.53% แล้ว'}</small></div></div>
     <div class="m2bar"><i class="m2bg-${m2Tone(p)}" style="width:${w}%"></i><span class="ln" style="left:${M2_Y/0.12*100}%"></span><span class="ln" style="left:${M2_B/0.12*100}%"></span></div>
     <small style="color:var(--muted);font-size:12px">เส้น = 2.53% (ใบเหลือง) · 10% (ใบดำ) · ผ่านเกณฑ์ ${pass}/${nb} ${gl} · iPhone ที่ยึดแล้วยังนับจนกว่าจะส่งเครื่อง + TM ตรวจเลขพัสดุ</small>
+    ${CN?`<button class="srow" type="button" data-act="crygo"><span><b>ค้างมาจาก ${esc(thMon(MOB2_YM))} ${CN.toLocaleString()} ราย</b><small>ยังไม่ชำระ${CQ?' · รอยืนยันยอด '+CQ.toLocaleString()+' ราย':''} · แตะเพื่อดูรายชื่อ</small></span><span class="bk cry">ดูรายชื่อ</span></button>`:''}
     ${Z?`<div class="m2sz">iPhone ยึดแล้ว ยังไม่ปิด <b>${Z.toLocaleString()}</b> ราย · ต้องส่งเครื่องภายใน 24 ชม. แนบเลขพัสดุ แล้วให้ TM ตรวจ จึงไม่นับเป็นค้าง</div>`:''}
     ${list.length?`<div class="d" style="margin-top:10px;font-size:12.5px;color:var(--muted)">ราย${gl}ที่ยังค้าง · เรียงตามจำนวนที่ต้องเก็บ · แตะเพื่อดูรายชื่อ</div>`:''}
     ${shown.map(o=>`<button class="srow" type="button" data-act="m2go" data-g="${g}" data-k="${encodeURIComponent(o.k)}"><span><b>${esc(o.t)}</b><small>${o.s?esc(o.s)+' · ':''}ค้าง ${o.od} จาก ${o.base||'?'}${o.base?'':' (ไม่พบตัวหารใน MACRO)'}${o.need?' · ต้องเก็บอีก '+o.need:''}${o.sz?' · ยึดแล้วรอปิด '+o.sz:''}</small></span><span class="big m2c-${o.base?m2Tone(o.p):'b'}" style="font-size:17px;font-weight:800;white-space:nowrap">${o.base?pct(o.p):'-'}</span></button>`).join('')}
@@ -968,8 +980,8 @@ function acctCard(r,miss){
   const tel=r.mobile?` · <a href="tel:${esc(r.mobile)}" data-act="tel">${esc(phoneFmt(r.mobile))}</a>`:'';
   return `<article class="acct" data-act="open" data-id="${esc(r._id)}">
     <div class="a-top"><div class="a-who"><b>${esc(r.customer||'(ไม่มีชื่อ)')}</b><div class="a-sub">${esc(r.contractNo)}${tel}</div></div>
-      <div class="a-amt"><small>ยอดค้าง</small><b>฿${baht(r._oa)}</b>${r.lateFee>0?`<span>ค่าปรับ ฿${baht(r.lateFee)}</span><em>(ถ้าเกินวันที่ 6)</em>`:''}</div></div>
-    <div class="a-tags">${r.mob2?'<span class="bk m2">⚑ @2MOB ต้องเก็บรอบนี้</span>':''}${m2SzTag(r)}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}<span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span><span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุเครื่อง')}</span><span>${esc(r.teamCode)} · ${esc(r.staff)}</span>${r._add>0?`<span>ครบดิวเพิ่ม +${r._add} งวด</span>`:''}</div>
+      <div class="a-amt"><small>ยอดค้าง${r.carryChk?' (ประมาณ)':''}</small><b>฿${baht(r._oa)}</b>${r.lateFee>0?`<span>ค่าปรับ ฿${baht(r.lateFee)}</span><em>(ถ้าเกินวันที่ 6)</em>`:''}</div></div>
+    <div class="a-tags">${r.mob2?'<span class="bk m2">⚑ @2MOB ต้องเก็บรอบนี้</span>':''}${carryTag(r)}${m2SzTag(r)}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}<span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span><span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุเครื่อง')}</span><span>${esc(r.teamCode)} · ${esc(r.staff)}</span>${r._add>0?`<span>ครบดิวเพิ่ม +${r._add} งวด</span>`:''}</div>
     <div class="a-foot"><div class="a-st"><span class="pill ${STCLS[st]||'n'}">${esc(STLAB[st]||st)}</span>${info?`<span>${esc(info)}</span>`:''}${late}${a?`<span>รับทราบโดย ${esc(a.by)}</span>`:''}${e&&e.ts?`<span>ติดต่อล่าสุด ${esc(contactTs(e.ts))}</span>`:''}<span>ชำระล่าสุด ${esc(thDate(r.lastPay))}</span></div>${act}</div></article>`;
 }
 /* จอคอม: แสดงรายการเป็นตาราง (อ่านไล่ได้เร็วกว่าการ์ด) */
@@ -980,9 +992,9 @@ function acctTable(rows){
     const info=e&&(activeAppt(r)||st==='MISS'||st==='POSTPONE')&&e.date?'นัด '+thDate(e.date)+(e.amt?' · ฿'+baht(e.amt):''):'';
     return `<tr class="${r.mob2?'m2row':''}" data-act="open" data-id="${esc(r._id)}">
       <td class="c"><b>${esc(r.customer||'(ไม่มีชื่อ)')}</b><small>${esc(r.contractNo)}${r.mobile?` · <a href="tel:${esc(r.mobile)}" data-act="tel">${esc(phoneFmt(r.mobile))}</a>`:''}</small></td>
-      <td><div class="tg">${r.mob2?'<span class="bk m2">⚑ @2MOB</span>':''}${m2SzTag(r)}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}<span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุ')}</span><span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span>${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}</div></td>
+      <td><div class="tg">${r.mob2?'<span class="bk m2">⚑ @2MOB</span>':''}${carryTag(r)}${m2SzTag(r)}<span class="bk ${esc(r.bucket)}">${esc(r.bucket)}</span>${r.newOD?'<span class="bk new">New</span>':''}<span class="bk ${r.device==='Apple'?'dv-a':r.device==='Android'?'dv-d':'st'}">${esc(r.device||'ไม่ระบุ')}</span><span class="bk st">${esc(STL[r.staffType]||r.staffType)}</span>${BUS.length>1?`<span class="bk st">${esc(r.bu)}</span>`:''}</div></td>
       <td class="nw">${esc(r.teamCode)}<small>${esc(r.staff)}</small></td>
-      <td class="r"><b>฿${baht(r._oa)}</b><small>${r.lateFee>0?'ค่าปรับ ฿'+baht(r.lateFee):''}${r._add>0?(r.lateFee>0?' · ':'')+'+'+r._add+' งวด':''}</small></td>
+      <td class="r"><b>฿${baht(r._oa)}</b><small>${r.carryChk?'ยอดประมาณ'+(r.lateFee>0||r._add>0?' · ':''):''}${r.lateFee>0?'ค่าปรับ ฿'+baht(r.lateFee):''}${r._add>0?(r.lateFee>0?' · ':'')+'+'+r._add+' งวด':''}</small></td>
       <td><span class="pill ${STCLS[st]||'n'}">${esc(STLAB[st]||st)}</span>${info?`<small>${esc(info)}</small>`:''}</td>
       <td class="nw">${e&&e.ts?esc(contactTs(e.ts)):'-'}</td>
       <td class="nw">${esc(thDate(r.lastPay))}</td>
@@ -1238,6 +1250,8 @@ function syncSheet(){
   seg('stype',[['ALL','ทั้งหมด',tot('stype')],['Staff','Staff',filtered('stype').filter(r=>r.staffType==='Staff').length],['Dealer','Dealer',filtered('stype').filter(r=>r.staffType==='Dealer').length]]);
   $('#fldM2').classList.toggle('hidden-f',!OD_DATA.some(r=>r.mob2));
   seg('m2',[['ALL','ทั้งหมด',tot('m2')],['Y','ต้องเก็บรอบนี้',filtered('m2').filter(r=>r.mob2).length]]);
+  $('#fldCarry').classList.toggle('hidden-f',!OD_DATA.some(r=>r.carry));
+  seg('carry',[['ALL','ทั้งหมด',tot('carry')],['Y','ค้างจากเดือนก่อน',filtered('carry').filter(r=>r.carry).length]]);
   $('#fldDev').classList.toggle('hidden-f',!OD_DATA.some(r=>r.device));
   seg('dev',[['ALL','ทั้งหมด',tot('dev')],['Apple','Apple',filtered('dev').filter(r=>r.device==='Apple').length],['Android','Android',filtered('dev').filter(r=>r.device==='Android').length]]);
   seg('od',[['ALL','ทั้งหมด'],['NEW','New OD']]);
@@ -1270,7 +1284,7 @@ function openModal(id){
     ['ผู้ขาย (Owner)',r.staff+(r.nick?' ('+r.nick+')':'')],['ประเภทผู้ขาย',STL[r.staffType]||r.staffType],['TM',r.tm||'-'],
     ['HUB',(r.hub||'-')+(r.hubName?' · '+r.hubName:'')],['หัวหน้า HUB',r.hubMgr||'-'],
     ['Bucket',r.bucket+(r.bucketLM?' (เดือนก่อน '+r.bucketLM+')':'')+(r.newOD?' · New OD':'')],['เบอร์โทร',r.mobile||'-'],
-    ['ยอดค้าง','฿'+baht(r._oa)],['ค่าปรับ (ถ้าเกินวันที่ 6)',r.lateFee>0?'฿'+baht(r.lateFee):'-'],['งวดค้าง',(r.overdueInst!=null?Math.abs(r.overdueInst):'-')+' งวด'],
+    ['ยอดค้าง','฿'+baht(r._oa)],['ค่าปรับ (ถ้าเกินวันที่ 6)',r.lateFee>0?'฿'+baht(r.lateFee):'-'],['งวดค้าง',(r.carry?r._tgtInst-r._add:r.overdueInst!=null?Math.abs(r.overdueInst):'-')+' งวด'],
     ['งวดคงเหลือ',r.remainTerm?(r.remainTerm+' งวด'+(r.remainValue?' · ฿'+baht(r.remainValue):'')):'-'],
     ['วันดิว','ทุกวันที่ '+(r.dueDay||'-')+(r._add>0?' · ครบดิวเพิ่มหลังวันข้อมูล +'+r._add+' งวด':' · ดิวถัดไป '+thDate(nextDue(r.dueDay)))],
     ['ยอดค้างรวมงวดที่ครบดิว (ไม่รวมค่าปรับ)',r._tgtInst+' งวด · ฿'+baht(r._tgtAmt)],
@@ -1279,6 +1293,7 @@ function openModal(id){
   if(r.timeOD) info.push(['เคยเป็น OD',r.timeOD]);
   info.push(['เครื่อง',r.device||'ไม่ระบุ']);
   if(r.mob2) info.push(['เกณฑ์ OD1+@2MOB','ดิวแรก '+thMonth(MOB2_YM)+' · วัดสิ้นเดือนนี้ ต้องเก็บรอบนี้']);
+  if(r.carry) info.push(['ค้างข้ามเดือน','ค้างมาตั้งแต่ '+thMonth(r.carry)+(r.carryChk?' · ไม่อยู่ในไฟล์รอบนี้ ยอดเป็นค่าประมาณ เช็กยอดจริงในระบบก่อนแจ้งลูกค้า ถ้าชำระแล้วให้บันทึก "ชำระแล้ว"':'')]);
   if(r.model) info.push(['สินค้า',r.model]);
   let ackHtml='';
   if(r._st==='SHIP'){ const a=shipAck(r), e=r._last;
@@ -1488,6 +1503,7 @@ document.addEventListener('click',e=>{
       Auth.api('verifyShip',id).then(a=>{ ACKS[a.contractNo+'|SHIP']=a; closeOv(); render(); toast('ยืนยันการส่งเครื่องแล้ว ✓'); })
         .catch(e=>{ el.disabled=false; el.textContent='ตรวจเลขพัสดุแล้ว ยืนยัน'; toast('บันทึกไม่สำเร็จ: '+e.message,true); }); break; }
     case 'gview': state.gview=el.dataset.v; state.limit=PAGE; render(); break;
+    case 'crygo': state.carry='Y'; state.m2='Y'; state.status='UNPAID'; state.bucket=''; state.limit=PAGE; setTab('work'); break;
     case 'm2go': { const k=decodeURIComponent(el.dataset.k||''), g=el.dataset.g;
       if(g==='hub'){ state.hub=k; state.team=''; state.staff=''; } else if(g==='team'){ state.team=k; state.staff=''; } else { state.staff=k; }
       state.m2='Y'; state.status=''; state.bucket=''; state.limit=PAGE; keepScope(); setTab('work'); break; }
